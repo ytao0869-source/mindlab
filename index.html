@@ -289,6 +289,15 @@ main .ui-screen .ui-fold{font-size:.92rem}
 main .ui-screen .ui-fold p{margin-top:9px}
 main .ui-screen .head{margin:0}
 .ui-meter .ui-row .ui-text small{overflow-wrap:anywhere}
+.v2{margin:12px 0;min-width:0;line-height:1.75;overflow-wrap:anywhere}
+.v2 summary{cursor:pointer;font-weight:650;padding:8px 0}
+.v2 label{display:block;margin:10px 0}
+.v2 input:not([type=checkbox]),.v2 textarea,.v2 select{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;padding:10px;border:1px solid var(--line,#bdcad9);border-radius:12px;background:var(--surface,#fff);color:inherit;font:inherit;font-size:max(16px,1em)}
+.v2 input[type=checkbox]{width:auto;margin-right:6px}
+.v2 textarea{min-height:7em;line-height:1.65;resize:vertical}
+.v2 small{display:block;line-height:1.6}
+.v2 button,.v2 a{min-height:42px;white-space:normal}
+.v2 [aria-pressed=true]{outline:2px solid currentColor;outline-offset:1px}
 </style></head>
   <body style="margin: 0">
     <div id="root"></div>
@@ -1105,30 +1114,157 @@ function MLSpace({back}){
  }
  return hmJ("section",{className:"card article hm-panel",children:[hmH("h2",{children:"三维空间几何实验室"}),hmLink(back?"返回原课":"返回首页",back?(kc().endsWith("/free")&&chId(back)>=0?uiClassURL(chId(back)):"#high-lesson/"+encodeURIComponent(back)):"#home"),hmH("div",{className:"hm-actions",children:["棱与面","线面角","立方体截面"].map((x,i)=>hmBtn(x,()=>{M(i);G("")},false,mode===i))}),hmH("svg",{viewBox:"0 0 360 360",role:"img","aria-label":"可拖动旋转的空间模型",style:{touchAction:"none",background:"#f1f7ff",width:"100%",maxWidth:470,borderRadius:16,display:"block",margin:"auto",cursor:"grab",userSelect:"none"},onPointerDown:e=>{e.currentTarget.setPointerCapture(e.pointerId);drag.current=[e.clientX,e.clientY,yaw,pitch]},onPointerMove:e=>{if(!drag.current)return;const [x,y,a,b]=drag.current;V([a+(e.clientX-x)*.012,Math.max(-1.56,Math.min(1.56,b+(e.clientY-y)*.012)),zoom])},onLostPointerCapture:()=>drag.current=null,children:draw}),hmH("small",{children:"拖动模型旋转 · 透明模型 · 正交投影 · 操作不联网"}),control("缩放",zoom,z=>V([yaw,pitch,z]),.6,1.5,.05),hmBtn("重置视角",()=>V([-.53,.44,1])),hmH("div",{children:settings}),detail&&(mode!==2||guess)&&hmH("p",{children:detail}),hmH("h3",{children:task}),hmH("div",{className:"hm-actions",children:opts.map(x=>hmBtn(x,()=>G(x),false,x===guess))}),guess&&hmH("p",{role:"status",className:"hm-feedback "+(guess===answer?"good":"bad"),children:(guess===answer?"正确！":"再观察一下。")+note}),hmH("p",{children:mode===2?"先预测顶点数，再调节。比较水平切、斜切与靠近顶点时的变化。":mode===1?note:"蓝色为基准棱，橙色可选另一条棱或整个面。试找一对异面棱。"})]})
 }
-function mlLearningKeys(){
- const exact=["mindlab.math.web.v1.study","mindlab.math.web.v1.screen",HM_KEY,HM_DRAWS,QL_STORE,AQ_WRONG];
- const prefixes=[HM_KEY+":graded:",HM_KEY+":quiz:",HM_KEY+":pre:",RP_KEY,AQ_PREFIX,SF_PREFIX,UI_PAD];
- return Object.keys(localStorage).filter(k=>exact.includes(k)||prefixes.some(p=>k.startsWith(p)))
+// Local study data only. UI preferences and API credentials stay device-specific.
+const V2_NOTE="mindlab.v2.note:", V2_WORK="mindlab.v2.work:", V2_BACKUP="mindlab.v2.backup";
+const v2Extra={};
+const v2Object=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
+const v2Text=x=>typeof x==="string",v2Array=(x,f)=>Array.isArray(x)&&x.every(f);
+const v2Optional=(x,f)=>x==null||f(x);
+function v2CheckScreen(s){
+ if(!v2Object(s)||typeof s.done!=="boolean"||!v2Object(s.answers))return false;
+ if(s.paper&&(!v2Array(s.paper,p=>Array.isArray(p)&&p.length===2&&Number.isInteger(p[0])&&p[0]>=0&&p[0]<12&&Number.isInteger(p[1])&&p[1]>=0&&p[1]<4)||s.paper.length!==16))return false;
+ if(s.done&&!HM_SCREEN.every(k=>s.answers[k]))return false;
+ return Object.entries(s.answers).every(([id,a])=>HM_SCREEN.includes(id)&&v2Object(a)&&["right","wrong","unknown"].includes(a.status)&&v2Optional(a.response,v2Text))
 }
+function v2SafeShape(x,n=0){
+ if(n>26)return false;
+ if(!x||typeof x!=="object")return typeof x!=="number"||Number.isFinite(x);
+ return Object.entries(x).every(([k,v])=>!/^(__proto__|prototype|constructor|api[_-]?key|sfKey|authorization|password|secret|vault)$/i.test(k)&&v2SafeShape(v,n+1))
+}
+function v2Valid(k,x){
+ if(!v2SafeShape(x))return false;
+ const obj=v2Object,arr=v2Array,txt=v2Text,opt=v2Optional;
+ if(k===HM_KEY){
+  if(!obj(x)||x.v!==1||!v2CheckScreen(x.screen)||!opt(x.retest,v2CheckScreen)||!opt(x.screenHistory,h=>arr(h,v2CheckScreen))||!obj(x.records))return false;
+  if(!Object.values(x.records).every(r=>obj(r)&&txt(r.status)&&opt(r.date,txt)&&opt(r.passDays,v=>arr(v,txt))))return false;
+  if(!opt(x.chapters,c=>obj(c)&&Object.entries(c).every(([id,d])=>{
+   const lesson=CHLessons.find(e=>e.id===id);
+   return lesson&&obj(d)&&Number.isInteger(d.step)&&d.step>=0&&d.step<=5&&opt(d.word,j=>Number.isInteger(j)&&j>=0&&j<lesson.words.length)&&opt(d.answers,z=>obj(z)&&Object.values(z).every(txt))&&opt(d.seen,Array.isArray)&&opt(d.draft,z=>obj(z)&&Object.values(z).every(txt))
+  })))return false;
+  return opt(x.chapterSlots,c=>obj(c)&&Number.isInteger(c.count)&&c.count>=0)
+ }
+ if(k===HM_DRAWS)return arr(x,row=>row.length===16&&arr(row,j=>Number.isInteger(j)&&j>=0&&j<12));
+ if(k==="mindlab.math.web.v1.study"){
+  if(!obj(x)||!obj(x.course)||!["attempts","plans","mistakes","requests"].every(a=>Array.isArray(x[a]))||!x.attempts.every(t=>obj(t)&&txt(t.qid))||!x.plans.every(p=>obj(p)&&Array.isArray(p.days)))return false;
+  try{Nm(x);return true}catch{return false}
+ }
+ if(k==="mindlab.math.web.v1.screen"){
+  const ok=z=>obj(z)&&txt(z.id)&&arr(z.attempts,q=>obj(q)&&aa.has(q.qid))&&arr(z.queue,q=>obj(q)&&aa.has(q.qid));
+  return obj(x)&&opt(x.active,ok)&&arr(x.history,ok)
+ }
+ if(k===QL_STORE)return obj(x)&&Number.isInteger(x.stage)&&x.stage>=0&&x.stage<=5&&Array.isArray(x.done)&&Array.isArray(x.answers);
+ if(k===AQ_WRONG)return arr(x,t=>obj(t)&&txt(t.id)&&txt(t.topic)&&!!aqCleanQuestions([t.q])&&opt(t.reviewLog,r=>arr(r,obj))&&opt(t.reason,txt));
+ if(k.startsWith(HM_KEY+":graded:"))return Number.isSafeInteger(x)&&x>=0;
+ if(k.startsWith(HM_KEY+":quiz:"))return obj(x)&&arr(x.answers,txt);
+ if(k.startsWith(HM_KEY+":pre:"))return obj(x)&&Object.values(x).every(t=>txt(t)||typeof t==="boolean");
+ if(k.startsWith(SF_PREFIX))return obj(x)&&txt(x.text)&&x.text.length<=25000&&opt(x.model,txt);
+ if(k.startsWith(AQ_PREFIX))return obj(x)&&txt(x.id)&&!!aqCleanQuestions(x.questions)&&arr(x.attempts,t=>!t||obj(t)&&txt(t.response))&&x.attempts.length===x.questions.length;
+ if(k.startsWith(UI_PAD))return arr(x,p=>arr(p,Number.isFinite)&&p.length%2===0);
+ if(k.startsWith(RP_KEY))return arr(x,txt);
+ if(k.startsWith(V2_NOTE))return obj(x)&&txt(x.text)&&opt(x.saved,v=>typeof v==="boolean");
+ if(k.startsWith(V2_WORK))return obj(x)&&['steps','reason','known','goal','plan','explain','mark','prompt','note','day'].every(n=>opt(x[n],txt));
+ return !!v2Extra[k]?.(x)
+}
+function v2Backup(raw){
+ const b=JSON.parse(raw);
+ if(!v2Object(b)||b.app!=="MindLab"||b.version!==1||!v2Object(b.data))throw Error("需要 MindLab 导出的学习记录 JSON，版本 1。");
+ const keys=Object.keys(b.data);
+ if(!keys.length)throw Error("这份备份没有学习记录。");
+ const counts={add:0,same:0,conflict:0};
+ const entries=keys.map(k=>{
+  if(!mlLearningKey(k)||!v2Text(b.data[k]))throw Error("文件包含不属于学习记录的项目，已拒绝整个文件。");
+  let ok=false;try{ok=v2Valid(k,JSON.parse(b.data[k]))}catch{}
+  if(!ok)throw Error("备份数据不完整或格式不兼容，未导入任何记录。");
+  const before=localStorage.getItem(k),after=b.data[k],kind=before===null?"add":before===after?"same":"conflict";
+  counts[kind]++;return {k,before,after,kind}
+ });
+ return {entries,counts}
+}
+function v2Restore(preview,replace){
+ if(sfBusy)throw Error("请等待 AI 请求结束。");
+ const changes=preview.entries.filter(x=>x.kind==="add"||replace&&x.kind==="conflict");
+ if(!changes.length)throw Error("没有需要写入的记录。");
+ if(preview.entries.some(x=>!mlLearningKey(x.k)||localStorage.getItem(x.k)!==x.before))throw Error("本机记录已变化，请重新选取文件并核对。");
+ const applied=[];
+ try{
+  for(const x of changes){
+   localStorage.setItem(x.k,x.after);applied.push(x);
+   if(localStorage.getItem(x.k)!==x.after)throw Error()
+  }
+ }catch{
+  let ok=true;
+  for(const x of applied.reverse())try{if(x.before===null)localStorage.removeItem(x.k);else localStorage.setItem(x.k,x.before)}catch{ok=false}
+  throw Error(ok?"写入失败，已回滚本次改动。请检查浏览器存储空间。":"部分数据无法回滚，请保留备份，检查浏览器空间。")
+ }
+ return changes.length
+}
+function V2Import({backup}){
+ const [preview,P]=$.useState(null),[msg,M]=$.useState(""),[replace,R]=$.useState(false),[busy,B]=$.useState(false);
+ async function select(e){
+  const file=e.target.files?.[0];e.target.value="";if(!file)return;
+  P(null);M("");R(false);B(true);
+  try{if(file.size>32*1024*1024)throw Error("备份超过 32 MB，请检查文件。");P(v2Backup(await file.text()))}
+  catch(err){M(err instanceof SyntaxError?"文件不是有效的 JSON，未导入。":String(err.message||"无法读取备份。"))}
+  finally{B(false)}
+ }
+ function apply(){
+  if(!preview||!window.confirm(replace?"确认用备份覆盖冲突项？同组记录会整体替换，请确认已备份本机数据。":"确认导入缺少的记录并保留本机冲突项？"))return;
+  try{v2Restore(preview,replace);location.reload()}catch(e){M(e.message)}
+ }
+ const n=preview?.counts,last=aqRead(V2_BACKUP,"");
+ return hmJ("details",{className:"ui-fold v2",children:[
+  hmH("summary",{children:"导入备份与跨设备恢复"}),
+  hmH("p",{children:"请先关闭其他学习标签页，只导入自己的备份。新设备需另行配置密钥。相同项目会跳过，本机独有项目不会删除。"}),
+  hmH("label",{children:["选择学习记录 JSON",hmH("input",{type:"file",accept:".json,application/json",disabled:busy,onChange:select})]}),
+  busy&&hmH("small",{children:"正在本机检查文件…"}),
+  preview&&hmJ("div",{className:"hm-feedback",children:[
+   hmH("strong",{children:"新增 "+n.add+" 组 · 相同 "+n.same+" 组 · 冲突 "+n.conflict+" 组"}),
+   n.conflict>0&&hmJ(i.Fragment,{children:[
+    hmH("p",{children:"按存储项目恢复。同组内不逐题合并，高中路线和互动课堂进度属于同一组。"}),
+    hmH("details",{children:[hmH("summary",{children:"查看冲突范围"}),...preview.entries.filter(x=>x.kind==="conflict").map(({k})=>hmH("p",{children:v2Group(k)},k))]}),
+    hmBtn("先导出本机备份",backup),
+    hmJ("label",{children:[hmH("input",{type:"checkbox",checked:replace,onChange:e=>R(e.target.checked)})," 用备份替换冲突项（默认保留本机）"]})
+   ]}),
+   hmH("div",{className:"hm-actions",children:[hmBtn("取消导入",()=>{P(null);M("")}),hmBtn("确认恢复并重新加载",apply,!n.add&&!(replace&&n.conflict),true)]})
+  ]}),
+  msg&&hmH("p",{role:"alert",children:msg}),
+  hmH("small",{children:last?"上次请求导出 "+last+"，请核对文件已下载。":"建议每周和更换设备前备份一次。"})
+ ]})
+}
+function v2Group(k){
+ if(k===HM_KEY)return "高中路线、筛查与分步课堂";
+ if(k===AQ_WRONG)return "课后错题与复练记录";
+ if(k.startsWith(SF_PREFIX))return "AI 课程 · "+k.slice(SF_PREFIX.length);
+ if(k.startsWith(AQ_PREFIX))return "AI 或离线练习 · "+k.slice(AQ_PREFIX.length);
+ if(k.startsWith(UI_PAD))return "手写草稿 · "+(Go.get(k.slice(UI_PAD.length))?.name||"互动课");
+ if(k.startsWith(V2_NOTE)||k.startsWith(V2_WORK))return "学习笔记与演算 · "+k.split(":").slice(1).join(" ");
+ return ({"mindlab.math.web.v1.study":"基础测试与原有课程","mindlab.math.web.v1.screen":"全阶段诊断",[QL_STORE]:"二次方程实验",[HM_DRAWS]:"换卷记录"})[k]||k
+}
+function mlLearningKey(k){
+ const exact=["mindlab.math.web.v1.study","mindlab.math.web.v1.screen",HM_KEY,HM_DRAWS,QL_STORE,AQ_WRONG];
+ const prefixes=[HM_KEY+":graded:",HM_KEY+":quiz:",HM_KEY+":pre:",RP_KEY,AQ_PREFIX,SF_PREFIX,UI_PAD,V2_NOTE,V2_WORK];
+ return exact.includes(k)||Object.prototype.hasOwnProperty.call(v2Extra,k)||prefixes.some(p=>k.startsWith(p)&&k.length>p.length)
+}
+function mlLearningKeys(){return Object.keys(localStorage).filter(mlLearningKey)}
 function MLReset(){
  const [confirm,C]=$.useState(false),[msg,M]=$.useState("");
  function backup(){
  try{
  const data=Object.fromEntries(mlLearningKeys().map(k=>[k,localStorage.getItem(k)]));
  const url=URL.createObjectURL(new Blob([JSON.stringify({app:"MindLab",version:1,data},null,2)],{type:"application/json"}));
- const link=document.createElement("a");link.href=url;link.download="MindLab-"+hmDate()+".json";link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);M("已请求下载，请先确认文件保存成功。备份含个人学习内容，请妥善保管。")
+ const link=document.createElement("a");link.href=url;link.download="MindLab-"+hmDate()+".json";link.click();aqWrite(V2_BACKUP,hmDate());setTimeout(()=>URL.revokeObjectURL(url),30000);M("已请求下载，请先确认文件保存成功。备份含个人学习内容，请妥善保管。")
  }catch{M("导出失败，请检查浏览器下载和存储权限。")}
  }
  function reset(){
  if(sfBusy){M("请等待 AI 请求结束。");return}
  if(!window.confirm("最后确认：永久删除此浏览器中的全部 MindLab 学习记录？仅保留 API 密钥与必要配置。无法撤销。"))return;
  try{
- for(const k of mlLearningKeys())localStorage.removeItem(k);
+ localStorage.removeItem(V2_BACKUP);for(const k of mlLearningKeys())localStorage.removeItem(k);
  if(mlLearningKeys().length)throw Error();
  location.reload()
  }catch{M("重置未完成，部分记录可能已删除。请检查存储权限。")}
  }
- return hmJ("section",{className:"hm-panel",children:[hmH("h2",{children:"学习数据管理"}),hmH("p",{children:"仅限本浏览器。重置会删除高中路线、先修检查、摸底测试、学习计划、互动课进度、学习报告、掌握与复习记录、错题、手写草稿、待建课清单和个人 AI 课程与练习缓存。保留内置课程、知识库和硅基流动密钥及恢复配置。"}),hmH("p",{children:"操作不可撤销。请先关闭其他 MindLab 标签页并导出备份。JSON 不含密钥配置，暂不支持在页面内导入。"}),hmH("div",{className:"hm-actions",children:[hmBtn("导出学习记录 JSON",backup),hmBtn("重置全部学习记录",()=>C(true),confirm)]}),confirm&&hmJ("div",{role:"alert",className:"hm-feedback bad",children:[hmH("strong",{children:"记录删除后无法恢复。确认已备份并关闭其他学习页面？"}),hmH("div",{className:"hm-actions",children:[hmBtn("取消重置",()=>C(false)),hmH("button",{type:"button",className:"hm-link",style:{background:"#9e2222",color:"white"},onClick:reset,children:"继续永久删除"})]})]}),msg&&hmH("p",{role:"status",children:msg})]})
+ return hmJ("section",{className:"hm-panel",children:[hmH("h2",{children:"学习数据管理"}),hmH("p",{children:"仅限本浏览器。重置会删除高中路线、先修检查、摸底测试、学习计划、互动课进度、学习报告、掌握与复习记录、错题、手写草稿、笔记和分步演算、待建课清单和个人 AI 课程与练习缓存。保留内置课程、知识库和硅基流动密钥及恢复配置。"}),hmH("p",{children:"操作不可撤销。请先关闭其他 MindLab 标签页并导出备份。JSON 不含密钥配置。更换设备前请确认文件已保存。"}),hmH("div",{className:"hm-actions",children:[hmBtn("导出学习记录 JSON",backup),hmBtn("重置全部学习记录",()=>C(true),confirm)]}),hmH(V2Import,{backup}),confirm&&hmJ("div",{role:"alert",className:"hm-feedback bad",children:[hmH("strong",{children:"记录删除后无法恢复。确认已备份并关闭其他学习页面？"}),hmH("div",{className:"hm-actions",children:[hmBtn("取消重置",()=>C(false)),hmH("button",{type:"button",className:"hm-link",style:{background:"#9e2222",color:"white"},onClick:reset,children:"继续永久删除"})]})]}),msg&&hmH("p",{role:"status",children:msg})]})
 }
 function MLReport(){
  const {d:legacy}=Tt(),s=hmLoad(),items=hmItems(s.screen),done=s.screen.done,plan=done?hmPlan(s,Sc.bundle.nodes,items):[],queue=hmQueue(s,plan),next=queue[0],rec=t=>s.records[t.id],pass=t=>["pass","ai"].includes(rec(t)?.status),passed=plan.filter(pass),due=plan.filter(t=>hmDue(rec(t))),notes=new Map;
