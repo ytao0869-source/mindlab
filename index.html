@@ -1058,7 +1058,21 @@ function hmQueue(s,plan,date=hmDate()){
 function hmNext(s,plan,date=hmDate()){return hmQueue(s,plan,date)[0]||plan.find(t=>hmDue(s.records[t.id],date))||plan.find(t=>!hmComplete(s.records[t.id]))||null}
 function hmUsed(s,date=hmDate()){let n=s.screen.date===date&&s.screen.done?1:0;n+=hmHistory(s).filter(p=>p.date===date&&p.done).length;for(const rec of Object.values(s.records))if(rec?.date===date&&hmComplete(rec))n+=(rec.todayCount??(rec.status==="defer"?0:1));return n+v2ExamSlots(date)+(v2Session(date)?.done?1:0)+(s.chapterSlots?.date===date?s.chapterSlots.count:0)}
 function hmRecord(s,id,status,date=hmDate()){const old=s.records[id];if(hmUsed(s,date)>=3)return s;return {...s,active:"",records:{...s.records,[id]:{status,date,passDays:[...new Set([...(Array.isArray(old?.passDays)?old.passDays:old?.date&&["pass","ai"].includes(old.status)?[old.date]:[]),...(status==="defer"?[]:[date])])].slice(-7),reviews:status==="defer"?0:old?.date&&old.status!=="defer"?(old.reviews||0)+1:0,todayCount:(old?.date===date?(old.todayCount??(old.status==="defer"?0:1)):0)+(status==="defer"?0:1)}}}}
-function hmStatus(rec,date=hmDate()){if(!rec)return "未学习";if(rec.status==="learning")return "学习中";if(hmDue(rec,date)||rec.status==="defer")return "待复习";if(rec.status==="ai")return "AI 小测通过 · 待复核";if(rec.status==="pass")return "本节点小测通过";return "未学习"}
+function hmStatus(rec,date=hmDate()){if(!rec)return "未学习";if(rec.status==="learning")return "学习中";if(hmDue(rec,date)||rec.status==="defer")return "待复习";if(rec.status==="ai")return "AI 小测通过 · 待复核";if(rec.status==="pass")return "已完成";return "未学习"}
+// A completed lesson stays complete when opened again. Route credit and review dates remain separate.
+function uiLessonDone(s,id){
+ const d=s.chapters?.[id];
+ return d?.passed===true||d?.last?.right===4||s.records[id]?.status==="pass"
+}
+function uiLessonStatus(s,id){
+ const d=s.chapters?.[id],r=s.records[id],done=uiLessonDone(s,id);
+ if(hmDue(r)||r?.status==="defer")return [done?"已完成 · 待复习":"待复习","orange"];
+ if(done&&d?.graded&&!d.passed&&d.last?.right<4)return ["已完成 · 待订正","red"];
+ if(done)return ["已完成","green"];
+ if(r?.status==="ai")return ["待复核","purple"];
+ if(d?.graded)return ["待订正","red"];
+ return d||r?.status==="learning"?["续学","blue"]:["未开始","gray"]
+}
 
 const hmH=i.jsx,hmJ=i.jsxs;
 const hmLink=(label,href,primary=false)=>hmH("a",{className:"hm-link"+(primary?" primary":""),href,children:label});
@@ -1250,17 +1264,17 @@ function UIHome(){
  const {d}=Tt(),s=hmLoad(),today=hmDate(),used=Math.min(3,hmUsed(s)),done=s.screen.done;
  const plan=done?hmPlan(s,Sc.bundle.nodes,hmItems(s.screen)):[],queue=hmQueue(s,plan),next=queue[0];
  const due=plan.filter(n=>hmDue(s.records[n.id])),mistakes=uiCounts(d),partial=Object.keys(s.screen.answers||{}).length;
- const last=s.lastClass||(!done&&Object.keys(s.chapters||{}).reverse().find(id=>!s.chapters[id]?.passed&&chId(id)>=0)),free=last&&s.chapters?.[last]&&!s.chapters[last].passed&&chId(last)>=0?Go.get(last):null;
+ const last=s.lastClass||(!done&&Object.keys(s.chapters||{}).reverse().find(id=>!uiLessonDone(s,id)&&chId(id)>=0)),free=last&&s.chapters?.[last]&&!uiLessonDone(s,last)&&chId(last)>=0?Go.get(last):null;
  const prior=free&&(s.lastFree||!next||free.id!==next.id)?free:null;
  let title,description,cta,href,tag="高中数学",atLimit=used>=3;
  const paper=v2Exams().active;
  if(paper){title=paper.title;tag="阶段考试";const ended=Date.now()>=paper.deadline;description=ended?"时间已到，进入后自动交卷。":"离开页面仍计时，作答已保存在本机。";cta=ended?"查看试卷":"继续考试";href="#exam"}else if(atLimit&&!(prior&&s.lastFree)){
   title="今日计划已完成";description="可以休息一下，也可以查看学习记录。";cta="查看学情";href="#report"
  }else if(prior||next){
-  const item=prior||next,rec=s.records[item.id],current=s.chapters?.[item.id],review=hmDue(rec);
+  const item=prior||next,rec=s.records[item.id],current=s.chapters?.[item.id],review=hmDue(rec),completed=uiLessonDone(s,item.id);
   title=item.name;tag=prior?(s.lastFree?"自由学习":"最近学习"):review?"到期复习":item.stage;
-  description=item.chapter+" · "+(review?"独立复测":chTitles[current?.step||0]||"继续学习");
-  cta=current||prior?"继续学习":review?"开始复习":"开始学习";href=prior?(s.lastFree?uiClassURL(chId(item.id)):"#chapter/"+(chId(item.id)+1)):"#high-lesson/"+item.id
+  description=item.chapter+" · "+(review?"到期复习":completed?"已完成 · 待路线检测":current?.graded?"待订正":chTitles[current?.step||0]||"继续学习");
+  cta=review?"开始复习":completed?"参加路线检测":current?.graded?"去订正":current||prior?"继续学习":"开始学习";href=prior?(s.lastFree?uiClassURL(chId(item.id)):"#chapter/"+(chId(item.id)+1)):"#high-lesson/"+item.id
  }else if(!done){
   title="初中必要基础筛查";tag="高中数学 · 零基础";description=partial?"上次已答 "+partial+" / 16 题，进入后可选择续答。":"16 题 · 约 15 分钟，找出高中前需要补的基础。";cta=partial?"进入筛查":"开始高中学习";href="#high"
  }else{
@@ -1387,10 +1401,10 @@ function UIClassBar({node,official,free}){
 }
 function HMScreen({state,update}){const items=hmItems(state.screen),idx=items.findIndex(q=>!state.screen.answers[q.id]),[answer,A]=$.useState("");const q=items[idx];function submit(unknown){if(!q||(!unknown&&!answer.trim()))return;if(!unknown&&q.kind==="number"&&aqNum(answer)===null)return;const status=unknown?"unknown":aqGrade(q,answer)?"right":"wrong",answers={...state.screen.answers,[q.id]:{day:hmDate(),response:unknown?"__unknown__":answer,status}},done=items.every(x=>answers[x.id]);update({...state,screen:{...state.screen,answers,done,date:done?hmDate():""}});A("")}
 if(!q)return hmH("p",{children:"摸底已完成。"});return hmJ("section",{className:"card article hm-panel",children:[hmH("span",{className:"hm-tag",children:"第 "+(idx+1)+" / "+items.length+" 题 · 基础筛查"}),hmH("progress",{className:"hm-progress",value:idx,max:items.length}),hmH("h2",{children:uiMath(q.prompt)}),hmH("p",{children:"不会可直接选择「不会 / 没学过」。交卷后统一查看解析。"}),hmH(AQInput,{q,value:answer,onChange:A}),hmJ("div",{className:"hm-actions",children:[hmBtn("提交并下一题",()=>submit(false),!answer.trim()||(q.kind==="number"&&aqNum(answer)===null),true),hmBtn("不会 / 没学过",()=>submit(true))]})]})}
-function HMMap({s,plan}){const [open,O]=$.useState(false),[filter,F]=$.useState("全部");const unlocked=hmQueue(s,plan)[0];const show=plan.filter(t=>filter==="全部"||t.stage===filter);return hmJ("section",{className:"card article hm-panel",children:[hmJ("div",{className:"hm-row",children:[hmH("h2",{children:"高中数学学习地图"}),hmBtn(open?"收起":"展开 "+plan.length+" 项",()=>O(!open))]}),hmH("p",{children:"依据现有待审核目录和先修关系排序；不等于完整审定教材。后续课可查看目录，学习从当前任务开始。"}),open&&hmJ("div",{children:[hmJ("label",{children:["筛选阶段",hmH("select",{value:filter,onChange:e=>F(e.target.value),children:["全部","小学必要基础","初中","初高中衔接","高中必修","高中选择性必修","高考综合"].map(x=>hmH("option",{value:x,children:x},x))})]}),hmH("div",{className:"hm-map",children:show.map((t,n)=>hmJ("div",{className:"hm-map-row",children:[hmJ("div",{children:[hmH("strong",{children:(plan.indexOf(t)+1)+". "+t.name}),hmH("small",{children:t.stage+" · "+t.chapter})]}),hmJ("div",{children:[hmH("small",{className:"hm-state "+(s.records[t.id]?.status||""),children:hmStatus(s.records[t.id])}),t.id===unlocked?.id?hmLink("学习","#high-lesson/"+encodeURIComponent(t.id)):hmLink("查看目录","#knowledge/"+encodeURIComponent(t.id))]})]},t.id))})]})]})}
+function HMMap({s,plan}){const [open,O]=$.useState(false),[filter,F]=$.useState("全部");const unlocked=hmQueue(s,plan)[0];const show=plan.filter(t=>filter==="全部"||t.stage===filter);return hmJ("section",{className:"card article hm-panel",children:[hmJ("div",{className:"hm-row",children:[hmH("h2",{children:"高中数学学习地图"}),hmBtn(open?"收起":"展开 "+plan.length+" 项",()=>O(!open))]}),hmH("p",{children:"依据现有待审核目录和先修关系排序；不等于完整审定教材。后续课可查看目录，学习从当前任务开始。"}),open&&hmJ("div",{children:[hmJ("label",{children:["筛选阶段",hmH("select",{value:filter,onChange:e=>F(e.target.value),children:["全部","小学必要基础","初中","初高中衔接","高中必修","高中选择性必修","高考综合"].map(x=>hmH("option",{value:x,children:x},x))})]}),hmH("div",{className:"hm-map",children:show.map((t,n)=>hmJ("div",{className:"hm-map-row",children:[hmJ("div",{children:[hmH("strong",{children:(plan.indexOf(t)+1)+". "+t.name}),hmH("small",{children:t.stage+" · "+t.chapter})]}),hmJ("div",{children:[hmH("small",{className:"hm-state "+(s.records[t.id]?.status||""),children:uiLessonDone(s,t.id)?(!s.records[t.id]||s.records[t.id].status==="learning"?"课堂已完成 · 路线待检测":s.records[t.id].status==="ai"?"课堂已完成 · AI 待复核":uiLessonStatus(s,t.id)[0]):hmStatus(s.records[t.id])}),t.id===unlocked?.id?hmLink("学习","#high-lesson/"+encodeURIComponent(t.id)):hmLink("查看目录","#knowledge/"+encodeURIComponent(t.id))]})]},t.id))})]})]})}
 function HMPage(){const [s,S]=$.useState(hmLoad),[warn,W]=$.useState(""),[showResults,R]=$.useState(false);const update=x=>{if(!hmSave(x)){W("进度保存失败，请检查浏览器的可用空间后重试。");return false}S(x);W("");return true},items=hmItems(s.screen);if(!s.screen.done||kc()==="high/retest")return hmJ("div",{className:"ui-screen",children:[uiHeading(s.screen.done?"重新摸底":"初中必要基础筛查",items.length+" 题 · 约 15 分钟 · 重新进入会换题",hmJ("a",{href:s.screen.done?"#high":"#home",children:[uiIcon("back",16),"返回"]})),warn&&hmH("p",{role:"alert",children:warn}),hmUsed(s)>=3?hmH("p",{children:"今日计划已满，明天继续筛查。"}):hmH(HMStartPaper,{s,update}),hmJ("details",{className:"ui-fold",children:[hmH("summary",{children:"筛查说明"}),hmH("p",{children:"不考未学过的高中知识。答对一题仅作路线参考。交卷计入今日计划 15 分钟，先前的报告和课程进度会保留。"}),hmLink("自由选课","#classes")]})]});
 const plan=hmPlan(s,Sc.bundle.nodes,items),today=hmDate(),used=hmUsed(s,today),remaining=Math.max(0,3-used),next=hmNext(s,plan,today),weak=items.filter(q=>s.screen.answers[q.id]?.status!=="right"),right=items.length-weak.length,finished=plan.filter(t=>["pass","ai"].includes(s.records[t.id]?.status)).length,queue=hmQueue(s,plan,today).flatMap(t=>chId(t.id)>=0&&!s.chapters?.[t.id]?.first?[{...t,name:t.name+" · 第一段"},{...t,id:t.id+"-part2",name:t.name+" · 第二段"}]:[t]).slice(0,remaining),stage=next?.stage||"已完成路线";
-return hmJ(i.Fragment,{children:[hmH(Ge,{title:"高中数学 · 学习工作台",sub:"按学情循序推进 · 不把未学过的知识当成错误"}),warn&&hmH("p",{role:"alert",children:warn}),hmH(V2Suggestion,{}),hmJ("section",{className:"card hm-hero hm-panel",children:[hmH("span",{className:"hm-tag",children:"当前阶段 · "+stage}),hmH("h2",{children:next?next.name:"今天暂无可学任务"}),hmH("p",{children:next?(hmDue(s.records[next.id],today)?"到期复习：通过小测巩固后再前进。":"下一节已排好，直接学习即可。"):"稍后回来查看补学和复习安排。"}),hmH("progress",{className:"hm-progress",value:Math.min(3,used),max:3}),hmH("p",{children:"今日计划已使用约 "+Math.min(45,used*15)+" / 45 分钟；剩余 "+remaining*15+" 分钟（计划估时，不是计时器）。"}),next&&remaining>0?hmLink(hmDue(s.records[next.id],today)?"开始到期复习":"开始今日学习","#high-lesson/"+encodeURIComponent(next.id),true):hmH("p",{className:"hm-tag",children:next?"今日任务额度已完成，明天继续；仍可查看知识目录。":"无待处理任务。"}),hmH("small",{children:"已通过小测或AI练习 "+finished+" / "+plan.length+" 项。AI练习待复核，答对不代表永久掌握。"})]}),hmJ("section",{className:"card article hm-panel",children:[hmJ("div",{className:"ui-split",children:[hmH("h2",{children:"今天的计划"}),hmLink("课程中心","#classes")]}),queue.length?hmH("ol",{className:"hm-list",children:queue.map((t,n)=>hmJ("li",{children:[hmH("strong",{children:t.name}),hmH("small",{children:t.stage+" · 预计15分钟 · "+(n===0?"现在可学":"完成前一项后学习")})]},t.id))}):hmH("p",{children:"今天无剩余安排。"}),hmH("h2",{children:"基础筛查报告"}),hmH("p",{children:"通过 "+right+" 题，需补学 "+weak.length+" 项（含不会项）。只依据本次作答，不把其他未测知识标为错误。"}),hmBtn(showResults?"收起详细结果":"查看详细结果",()=>R(!showResults)),showResults&&hmH(HMReviewPaper,{screen:s.screen}),remaining?hmLink("换一套重新摸底","#high/retest"):hmH("small",{children:"今日计划已满，明天可换卷重测。"}),hmHistory(s).length>0&&hmJ("details",{children:[hmH("summary",{children:"往期筛查报告 · "+hmHistory(s).length+" 份"}),...hmHistory(s).map((past,j)=>hmJ("details",{children:[hmH("summary",{children:past.date+" · 第 "+(j+1)+" 次"}),hmH(HMReviewPaper,{screen:past})]},j)).reverse()]})]}),hmH(HMMap,{s,plan})]})}
+return hmJ(i.Fragment,{children:[hmH(Ge,{title:"高中数学 · 学习工作台",sub:"按学情循序推进 · 不把未学过的知识当成错误"}),warn&&hmH("p",{role:"alert",children:warn}),hmH(V2Suggestion,{}),hmJ("section",{className:"card hm-hero hm-panel",children:[hmH("span",{className:"hm-tag",children:"当前阶段 · "+stage}),hmH("h2",{children:next?next.name:"今天暂无可学任务"}),hmH("p",{children:next?(hmDue(s.records[next.id],today)?"到期复习：通过小测巩固后再前进。":uiLessonDone(s,next.id)?"课堂已完成，独立检测通过后计入高中路线。":"下一节已排好，直接学习即可。"):"稍后回来查看补学和复习安排。"}),hmH("progress",{className:"hm-progress",value:Math.min(3,used),max:3}),hmH("p",{children:"今日计划已使用约 "+Math.min(45,used*15)+" / 45 分钟；剩余 "+remaining*15+" 分钟（计划估时，不是计时器）。"}),next&&remaining>0?hmLink(hmDue(s.records[next.id],today)?"开始到期复习":uiLessonDone(s,next.id)?"参加路线检测":"开始今日学习","#high-lesson/"+encodeURIComponent(next.id),true):hmH("p",{className:"hm-tag",children:next?"今日任务额度已完成，明天继续；仍可查看知识目录。":"无待处理任务。"}),hmH("small",{children:"已通过小测或AI练习 "+finished+" / "+plan.length+" 项。AI练习待复核，答对不代表永久掌握。"})]}),hmJ("section",{className:"card article hm-panel",children:[hmJ("div",{className:"ui-split",children:[hmH("h2",{children:"今天的计划"}),hmLink("课程中心","#classes")]}),queue.length?hmH("ol",{className:"hm-list",children:queue.map((t,n)=>hmJ("li",{children:[hmH("strong",{children:t.name}),hmH("small",{children:t.stage+" · 预计15分钟 · "+(n===0?"现在可学":"完成前一项后学习")})]},t.id))}):hmH("p",{children:"今天无剩余安排。"}),hmH("h2",{children:"基础筛查报告"}),hmH("p",{children:"通过 "+right+" 题，需补学 "+weak.length+" 项（含不会项）。只依据本次作答，不把其他未测知识标为错误。"}),hmBtn(showResults?"收起详细结果":"查看详细结果",()=>R(!showResults)),showResults&&hmH(HMReviewPaper,{screen:s.screen}),remaining?hmLink("换一套重新摸底","#high/retest"):hmH("small",{children:"今日计划已满，明天可换卷重测。"}),hmHistory(s).length>0&&hmJ("details",{children:[hmH("summary",{children:"往期筛查报告 · "+hmHistory(s).length+" 份"}),...hmHistory(s).map((past,j)=>hmJ("details",{children:[hmH("summary",{children:past.date+" · 第 "+(j+1)+" 次"}),hmH(HMReviewPaper,{screen:past})]},j)).reverse()]})]}),hmH(HMMap,{s,plan})]})}
 function HMSetLab(){const [a,A]=$.useState([1,2,4]),[b,B]=$.useState([2,3,5]),ns=[1,2,3,4,5,6],fmt=x=>x.length?"{"+x.join(", ")+"}":"∅",inter=ns.filter(x=>a.includes(x)&&b.includes(x)),union=ns.filter(x=>a.includes(x)||b.includes(x)),sub=a.every(x=>b.includes(x));const toggle=(list,k,set)=>set(list.includes(k)?list.filter(x=>x!==k):[...list,k].sort((x,y)=>x-y));return hmJ("section",{className:"hm-lab",children:[hmH("h3",{children:"动手实验 · 集合卡片"}),hmH("p",{children:"点击数字，决定它属于A还是B，观察交集和并集实时变化。试着让A成为B的子集。"}),...[[a,A,"集合 A"],[b,B,"集合 B"]].map(([list,set,title])=>hmJ("div",{children:[hmH("strong",{children:title}),hmH("div",{className:"hm-chip-row",children:ns.map(x=>hmH("button",{type:"button",className:"hm-chip"+(list.includes(x)?" selected":""),"aria-pressed":list.includes(x),onClick:()=>toggle(list,x,set),children:x},x))})]},title)),hmJ("div",{className:"hm-lab-results",children:[hmH("strong",{children:"A∩B = "+fmt(inter)}),hmH("strong",{children:"A∪B = "+fmt(union)}),hmH("strong",{children:sub?"A ⊆ B · A是B的子集":"A ⊄ B · A不是B的子集"})]})]})}
 function HMQuiz({questions,onPass,id,topic,round,supplement=false}){
  const key=HM_KEY+":quiz:"+id;
@@ -1938,7 +1952,7 @@ function MLReport(){
  const max=Math.max(1,...daily.map(d=>d.answers)),any=daily.some(d=>d.tasks||d.answers),oldWeak=Object.entries(legacy.evidence).filter(([,v])=>v.missed).map(([k])=>legacy.nodes[k]);
  return hmJ(i.Fragment,{children:[
  hmH(Ge,{title:"个人学情报告",sub:"本浏览器 · 按来源查看学习证据"}),
- box("下一步",hmH(V2Suggestion,{}),!storageOK&&p("部分本地记录无法读取，统计可能不完整。"),p(!done?"先完成高中基础筛查，未测试的内容不会判错。":next?(hmDue(rec(next))?"到期复习 · ":"继续学习 · ")+next.name+"（计划估时 15 分钟）":hmUsed(s)>=3?"今天的计划额度已用完，可查看错题。":"暂无待办，可查看未订正的题目。"),hmLink(!done?"继续高中筛查":next?"进入当前任务":"查看错题本",!done?"#high":next?"#high-lesson/"+encodeURIComponent(next.id):"#errors",true),done&&hmLink("高中工作台","#high"),small(!done?"不会的题直接选「不会」，不用猜。":next&&hmDue(rec(next))?"建议先独立重做，再对照解析订正。":next?"建议先在课内检查不确定的先修，答错再补学。":"优先复练尚未订正的题，下次再继续新课。")),
+ box("下一步",hmH(V2Suggestion,{}),!storageOK&&p("部分本地记录无法读取，统计可能不完整。"),p(!done?"先完成高中基础筛查，未测试的内容不会判错。":next?(hmDue(rec(next))?"到期复习 · ":uiLessonDone(s,next.id)?"路线检测 · ":"继续学习 · ")+next.name+"（计划估时 15 分钟）":hmUsed(s)>=3?"今天的计划额度已用完，可查看错题。":"暂无待办，可查看未订正的题目。"),hmLink(!done?"继续高中筛查":next?"进入当前任务":"查看错题本",!done?"#high":next?"#high-lesson/"+encodeURIComponent(next.id):"#errors",true),done&&hmLink("高中工作台","#high"),small(!done?"不会的题直接选「不会」，不用猜。":next&&hmDue(rec(next))?"建议先独立重做，再对照解析订正。":next?"建议先在课内检查不确定的先修，答错再补学。":"优先复练尚未订正的题，下次再继续新课。")),
  box("高中路线",done?hmJ(i.Fragment,{children:[p("通过小测 "+passed.length+" / "+plan.length+" 个节点 · 内置 "+count(passed,t=>rec(t).status==="pass")+" · AI 待复核 "+count(passed,t=>rec(t).status==="ai")),bar(passed.length,plan.length),...stages.map(stage=>{const a=plan.filter(t=>t.stage===stage),n=count(a,pass);return hmJ("div",{children:[p(stage+"　"+n+" / "+a.length+"　到期 "+count(a,t=>hmDue(rec(t)))),bar(n,a.length)]},stage)}),small("按节点当前状态去重。暂缓不计通过，已通过也会到期。小测成绩不代表永久掌握。")]}):p("尚未生成高中路线。完成筛查后显示各阶段进度。")),
  box("诊断证据",diag("高中必要基础筛查 · 最近一卷",hs,items.length),diag("全阶段诊断 · 跨范围同题取最近结果",full,Jo.length),diag("原八节点摸底 · 历次提交",oldTest),small("有效作答只含答对和答错。全阶段未测按诊断题库计算，含未抽到的题。各来源可能重叠，不相加。原八节点为自适应测验，不设固定题数。")),
  box("复习与薄弱线索",p(due.length?"到期 "+due.length+" 项 · "+due.map(t=>t.name).join("、"):"暂无到期复习。"),groups.size?hmJ(i.Fragment,{children:[small("按章节归类，同一节点合并来源。历史错答仅作线索，先复练再判断。"),...[...groups].map(([title,rows])=>fold(title+" · "+rows.length+" 项",rows.map(([name,msg])=>p(name+" · "+msg))))]}):p("尚无可归类的薄弱线索。"),oldWeak.length&&p("原八节点近期需巩固 · "+oldWeak.join("、"))||null,hmLink("去错题本复练","#errors")),
@@ -2088,18 +2102,18 @@ function MLClasses({stage}){
   chapters.get(n.chapter).push(row);found.push(row)
  }
  const extras=results.filter(n=>chId(n.id)<0);
- const state=id=>{
-  const d=s.chapters?.[id],r=s.records[id];
-  if(hmDue(r)||r?.status==="defer")return ["待复习","orange"];
-  if(d?.passed||r?.status==="pass")return ["小测通过","green"];
-  if(r?.status==="ai")return ["待复核","purple"];
-  if(d?.graded)return ["待订正","red"];
-  return d||r?.status==="learning"?["续学","blue"]:["未开始","gray"]
- };
+ const state=id=>uiLessonStatus(s,id);
+
+
+
+
+
+
+
  function lesson({n,j,id}){
   const d=s.chapters?.[id],status=state(id);
   return hmJ("a",{className:"ui-lesson",href:uiClassURL(j),children:[
-   hmJ("span",{className:"ui-text",children:[hmH("strong",{children:n.name}),d&&!d.passed&&hmH("small",{children:chTitles[d.step]})]}),uiStatus(...status),uiIcon("chev",17)
+   hmJ("span",{className:"ui-text",children:[hmH("strong",{children:n.name}),d&&!uiLessonDone(s,id)&&hmH("small",{children:chTitles[d.step]})]}),uiStatus(...status),uiIcon("chev",17)
   ]},id)
  }
  const last=s.lastFree&&s.lastClass,entry=all.find(v=>v.id===last&&uiStage(v.n)===picked);
@@ -2109,13 +2123,13 @@ function MLClasses({stage}){
  !term&&hmH(V2Shelf,{}),
  !term&&hmH("div",{role:"group",className:"ui-tabs","aria-label":"切换学段",children:uiStages.map(([value,label])=>hmH("a",{href:"#classes/"+value,"aria-current":picked===value?"page":undefined,children:label},value))}),
  hmJ("div",{className:"ui-split",children:[hmH("small",{role:"status",children:(term?"跨学段搜索 · ":"本学段 · ")+found.length+" 节互动课"}),!term&&hmH("small",{children:"自由学习不占计划额度"})]}),
- !term&&entry&&!s.chapters?.[last]?.passed&&hmH("div",{className:"ui-box",children:uiRow("play","blue","继续 · "+entry.n.name,chTitles[s.chapters?.[last]?.step||0],uiClassURL(entry.j))}),
+ !term&&entry&&s.chapters?.[last]&&!uiLessonDone(s,last)&&hmH("div",{className:"ui-box",children:uiRow("play","blue",(s.chapters[last].graded?"订正 · ":"继续 · ")+entry.n.name,chTitles[s.chapters?.[last]?.step||0],uiClassURL(entry.j))}),
  ...Array.from(byBook,([title,chapters])=>hmJ("section",{className:"ui-section",children:[
   hmH("h2",{children:title}),hmH("div",{className:"ui-box ui-books",children:Array.from(chapters,([chapter,rows],index)=>{
-   const passed=rows.filter(({id})=>state(id)[1]==="green").length;
-   const tone=rows.some(({id})=>state(id)[1]==="orange")?"orange":passed===rows.length?"green":rows.some(({id})=>state(id)[1]==="blue")?"blue":"gray";
+   const passed=rows.filter(({id})=>uiLessonDone(s,id)).length;
+   const tone=rows.some(({id})=>state(id)[1]==="orange")?"orange":rows.some(({id})=>state(id)[1]==="red")?"red":passed===rows.length?"green":rows.some(({id})=>state(id)[1]==="blue")?"blue":"gray";
    return hmJ("details",{open:!!term,children:[
-    hmJ("summary",{children:[hmH("span",{className:"ui-index tone-"+tone,children:tone==="green"?uiIcon("check",16):String(index+1).padStart(2,"0")}),hmH("strong",{children:chapter}),hmH("small",{children:passed?passed+"/"+rows.length+" 通过":rows.length+" 课"}),uiIcon("chev",17)]}),
+    hmJ("summary",{children:[hmH("span",{className:"ui-index tone-"+tone,children:tone==="green"?uiIcon("check",16):String(index+1).padStart(2,"0")}),hmH("strong",{children:chapter}),hmH("small",{children:passed?passed+"/"+rows.length+" 已完成":rows.length+" 课"}),uiIcon("chev",17)]}),
     ...rows.map(lesson)
    ]},chapter)
   })})
@@ -2300,9 +2314,9 @@ function chLab(i,d,save){
 }
 function CHIndex(){
  const s=hmLoad(),plan=s.screen.done?hmPlan(s,Sc.bundle.nodes,hmItems()):[],next=hmQueue(s,plan)[0];
- return hmJ("section",{className:"card article hm-panel",children:[hmH("span",{className:"hm-tag",children:"高中必修 · 第一章"}),hmH("h2",{children:"集合与常用逻辑用语"}),hmH("p",{children:"先观察，再判断，最后自己做。每课分两段，每段计划约 15 分钟，随时可停。试学也占用当天的计划额度。只有当前路线任务能更新路线通过记录。"}),hmH("p",{children:"今天剩余计划 "+Math.max(0,3-hmUsed(s))*15+" 分钟 · 本机续学"}),hmLink("全部分步互动课","#classes"),...CHLessons.slice(0,5).map(({id},j)=>{
+ return hmJ("section",{className:"card article hm-panel",children:[hmH("span",{className:"hm-tag",children:"高中必修 · 第一章"}),hmH("h2",{children:"集合与常用逻辑用语"}),hmH("p",{children:"先观察，再判断，最后自己做。每课分两段，每段计划约 15 分钟，随时可停。试学也占用当天的计划额度。只有当前路线任务能更新路线通过记录。"}),hmH("p",{children:"今天剩余计划 "+Math.max(0,3-hmUsed(s))*15+" 分钟 · 进度保存在本机"}),hmLink("全部分步互动课","#classes"),...CHLessons.slice(0,5).map(({id},j)=>{
  const d=s.chapters?.[id],n=Go.get(id);
- return hmJ("div",{className:"hm-feedback",children:[hmH("strong",{children:(j+1)+"　"+n.name}),hmH("p",{children:["从购物袋到大括号","一个人和一张名单","两张社团报名表","持票就一定能上车吗？","一扇开窗能证明什么？"][j]}),hmH("small",{children:(d?.passed?"课堂检测已通过":d?"已保存 · "+chTitles[d.step]:"尚未开始")+" ｜ 路线："+hmStatus(s.records[id])}),hmH("div",{className:"hm-actions",children:hmLink(next?.id===id?"进入路线课堂":d?"继续试学":"免费试学","#chapter/"+(j+1),j===0)})]},id)
+ return hmJ("div",{className:"hm-feedback",children:[hmH("strong",{children:(j+1)+"　"+n.name}),hmH("p",{children:["从购物袋到大括号","一个人和一张名单","两张社团报名表","持票就一定能上车吗？","一扇开窗能证明什么？"][j]}),hmH("small",{children:(uiLessonDone(s,id)?"已完成":d?"已保存 · "+chTitles[d.step]:"尚未开始")+" ｜ 路线："+hmStatus(s.records[id])}),hmH("div",{className:"hm-actions",children:hmLink(next?.id===id?(hmDue(s.records[id])?"开始复习":uiLessonDone(s,id)?"参加路线检测":"进入路线课堂"):uiLessonDone(s,id)?"回顾本课":d?"继续试学":"免费试学","#chapter/"+(j+1),j===0)})]},id)
  }),hmLink("高中工作台","#high")]})
 }
 function CHRoom({index}){
@@ -2356,7 +2370,7 @@ function CHRoom({index}){
  body=[head("先独立作答，再统一批改"),p("前两题打基础，后两题换情境。四题全对才通过本次检测。"),...qs.map((q,j)=>hmJ("div",{className:"hm-quiz",children:[head((j<2?"基础":"进阶")+" "+(j+1)+" · "+q.prompt),hmH(AQInput,{q,locked:!!graded,value:answers[j]||"",onChange:x=>save({answers:{...answers,[j]:x}})}),graded&&hmH("p",{className:aqGrade(q,answers[j])?"ui-right":"ui-error",children:(aqGrade(q,answers[j])?"答对了。":"需要订正。")+"答案 "+aqAnswer(q)+"。"+q.explanation})]},j))];
  if(!graded)body.push(hmBtn("提交独立检测",grade,blocked||!qs.every((q,j)=>answers[j]?.trim()&&(q.kind==="choice"||aqNum(answers[j])!==null)),true));
  else{
- body.push(head(correct+" / 4 正确"),p(d.passed?(d.routeDate?"已记入路线，本次通过不代表永久掌握。":"试学已通过，原路线记录保持不变。"):"请对照解析找出原因。错题可在错题本复练。"));
+ body.push(head(correct+" / 4 正确"),p(d.passed?(d.routeDate?"本课已完成，已记入路线。小测通过后仍需复习。":"本课已完成，原路线记录保持不变。"):"请对照解析找出原因。错题可在错题本复练。"));
  if(!d.passed)body.push(hmH(V2AfterQuiz,{id}));if(!d.passed||official)body.push(hmBtn("重新独立作答",()=>save({graded:false,answers:{},passed:false}),blocked,true));
  if(d.passed){const follow=hmQueue(s,plan)[0];body.push(row([d.routeDate&&follow&&hmLink("下一项 · "+follow.name,"#high-lesson/"+follow.id,true),!d.routeDate&&(index<4||index>=5&&index<CHLessons.length-1)&&!blocked&&hmLink("下一课 · "+Go.get(CHLessons[index+1].id).name,free?uiClassURL(index+1):"#chapter/"+(index+2),true),hmLink("查看学情","#report")]))}
  }
@@ -2364,11 +2378,11 @@ function CHRoom({index}){
  const needsReview=official&&(d.passed||hmDue(rec)&&["ai","pass"].includes(rec?.status)&&d.reviewFor!==rec.date);
  return hmJ("section",{ref:top,className:"card article hm-panel ui-class",style:{maxWidth:800,margin:"auto",overflowWrap:"anywhere",scrollMarginTop:95},children:[
  hmH(UIClassBar,{node:n,official,free}),hmH(V2Back,{}),
- hmJ("div",{className:"ui-meta",children:[hmH("span",{children:n.chapter}),hmH("span",{children:free?"本机自动续学":"今日计划剩余 "+Math.max(0,3-used)*15+" 分钟"})]}),
+ hmJ("div",{className:"ui-meta",children:[hmH("span",{children:n.chapter}),hmH("span",{children:uiLessonDone(s,id)?uiLessonStatus(s,id)[0]:free?(graded?"待订正":"进度自动保存"):"今日计划剩余 "+Math.max(0,3-used)*15+" 分钟"})]}),
  hmH("h2",{children:n.name}),
  step!==5&&hmJ("div",{className:"ui-extra",children:[ MLSpaceIds.includes(id)&&hmLink("三维空间几何实验室","#space/"+id+(free?"/free":"")),id==="math.j.quadeq"&&hmLink("一元二次方程实验室","#quad"),pre.length>0&&hmH(MLPre,{pre,id,s},id),] }),
  warn&&hmH("p",{role:"alert",children:warn}),
- blocked&&p("今日计划已满，进度已保留。明天可从这里继续。"),
+ blocked&&p(uiLessonDone(s,id)?"今日计划已满，完成记录已保存。":"今日计划已满，进度已保留。明天可从这里继续。"),
  needsReview?hmJ("div",{children:[p("此前的学习记录已保留。当前任务需要重新独立作答。"),hmBtn("开始本次检测",()=>move(5,{answers:{},graded:false,passed:false,routeDate:null,reviewFor:rec?.date,first:true}),false,true),hmBtn("从引入回顾",()=>move(0,{answers:{},graded:false,passed:false,routeDate:null,reviewFor:rec?.date,first:true}))]}):
  (!blocked||graded&&step===5)&&hmJ(i.Fragment,{children:[hmH("progress",{max:6,value:step+1,className:"hm-progress"}),hmH("strong",{children:(step<3?"第一段":"第二段")+" · "+(step+1)+" / 6　"+chTitles[step]}),...body,row([step>0&&!blocked&&hmBtn("上一步",()=>move(step-1)),can&&!blocked&&hmBtn(next,()=>move(step+1,patch,charge),false,true)])]}),
  !blocked&&hmH(UIClassTools,{node:n,lesson,c,step,reveal:!!d.reveal?.[step],allowAI:step!==5||!!graded}),
