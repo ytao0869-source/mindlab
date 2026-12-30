@@ -298,6 +298,11 @@ main .ui-screen .head{margin:0}
 .v2 small{display:block;line-height:1.6}
 .v2 button,.v2 a{min-height:42px;white-space:normal}
 .v2 [aria-pressed=true]{outline:2px solid currentColor;outline-offset:1px}
+.ui-toolrow{gap:6px;flex-wrap:wrap}.ui-toolrow button{padding:8px 5px;min-width:5em}
+.ui-scratch .v2{margin:0}.ui-scratch .v2 input[type=range]{padding:0}
+.v2-shelf section{border-top:1px solid var(--line);padding:14px 0}
+.v2-shelf section a{font-weight:bold;color:var(--primary,#2261b3)}
+@media print{body:has(.v2-shelf[open]) *{visibility:hidden}.v2-shelf[open],.v2-shelf[open] *{visibility:visible!important}.v2-shelf[open]{position:absolute;top:0;left:0;width:100%;background:white!important;color:black!important}.v2-shelf[open] :is(input,button){display:none}.v2-shelf section{break-inside:avoid}}
 </style></head>
   <body style="margin: 0">
     <div id="root"></div>
@@ -523,10 +528,10 @@ return sfJ("section",{className:"card article sf-panel",children:[sfH("h2",{chil
 const SF_QUIZ_PROMPT="请生成包含4道独立客观题的数学课后练习（由易到难，至少两道四选一，另外可用单一数值填空）。只输出合法JSON对象，不要Markdown。格式：{\"questions\":[{\"kind\":\"choice\",\"prompt\":\"题目\",\"options\":[\"选项A\",\"选项B\",\"选项C\",\"选项D\"],\"correct\":0,\"explanation\":\"完整解析（含计算）\"},{\"kind\":\"number\",\"prompt\":\"题目（只需一个整数、小数或分数）\",\"answer\":\"3/2\",\"explanation\":\"完整解析\"}]}。correct为0至3的唯一正确选项索引；每道题答案必须独立验算，不重复，不在题干泄露答案。";
 const SF_PREFIX="mindlab-sf-course-v1:";
 function sfSaved(id){try{const x=JSON.parse(localStorage.getItem(SF_PREFIX+id)||"null");return x&&typeof x.text==="string"&&x.text.length<=25000?x:null}catch{return null}}
-async function sfCall(mode,topic,question,context){if(!sfKey)throw Error("请先进入设置配置硅基流动密钥。");if(sfBusy)throw Error("还有一个 AI 请求正在执行。");sfBusy=true;try{const system="你是面向中小学及高中学生的数学助教。用中文从基础逐步解释并验算；不确定时说明，AI 内容不等于审核通过。";const prompt=(mode==="quiz"?SF_QUIZ_PROMPT:mode==="course"?"生成一节自学短课，包含学习目标、先修知识、循序讲解、两个完整例题、三道原创练习、参考答案及常见错误。":"回答当前数学问题，先直观讲解再给步骤。")+"\n数学主题："+topic+"\n资料："+context+(question?"\n问题："+question:"");const r=await fetch("https://api.siliconflow.cn/v1/chat/completions",{method:"POST",mode:"cors",credentials:"omit",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(65000),headers:{"Content-Type":"application/json",Authorization:"Bearer "+sfKey},body:JSON.stringify({model:sfModel,messages:[{role:"system",content:system},{role:"user",content:prompt}],max_tokens:mode==="course"||mode==="quiz"?1800:900,stream:false,temperature:0.3})});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error("官方直连返回 HTTP "+r.status+(Number.isInteger(d.code)?"，错误码 "+d.code:"")+"；未自动重试。");const text=d?.choices?.[0]?.message?.content;if(typeof text!=="string"||!text.trim())throw Error("模型未返回有效讲解。");return {text:text.slice(0,25000),usage:Number.isFinite(d?.usage?.total_tokens)?{total_tokens:d.usage.total_tokens}:null}}finally{sfBusy=false}}
+async function sfCall(mode,topic,question,context){if(!sfKey)throw Error("请先进入设置配置硅基流动密钥。");if(sfBusy)throw Error("还有一个 AI 请求正在执行。");sfBusy=true;try{const system="你是面向中小学及高中学生的数学助教。用中文从基础逐步解释并验算；不确定时说明，AI 内容不等于审核通过。";const prompt=(mode==="quiz"?SF_QUIZ_PROMPT:mode==="course"?"生成一节自学短课，包含学习目标、先修知识、循序讲解、两个完整例题、三道原创练习、参考答案及常见错误。":"只围绕当前提问给一个最小提示，并提出一个具体的引导问题。不要公布最终答案、正确选项或完整解法。若题意不足，先请学生补充题干。")+"\n数学主题："+topic+"\n资料："+context+(question?"\n问题："+question:"");const r=await fetch("https://api.siliconflow.cn/v1/chat/completions",{method:"POST",mode:"cors",credentials:"omit",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(65000),headers:{"Content-Type":"application/json",Authorization:"Bearer "+sfKey},body:JSON.stringify({model:sfModel,messages:[{role:"system",content:system},{role:"user",content:prompt}],max_tokens:mode==="course"||mode==="quiz"?1800:900,stream:false,temperature:0.3})});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error("官方直连返回 HTTP "+r.status+(Number.isInteger(d.code)?"，错误码 "+d.code:"")+"；未自动重试。");const text=d?.choices?.[0]?.message?.content;if(typeof text!=="string"||!text.trim())throw Error("模型未返回有效讲解。");return {text:text.slice(0,25000),usage:Number.isFinite(d?.usage?.total_tokens)?{total_tokens:d.usage.total_tokens}:null}}finally{sfBusy=false}}
 function SFStudy({topic,id,info=""}){const [course,setCourse]=$.useState(()=>sfSaved(id)),[q,setQ]=$.useState(""),[a,setA]=$.useState(""),[state,setState]=$.useState(""),[busy,setBusy]=$.useState(false),[confirmMode,setConfirmMode]=$.useState("");
 const request=async mode=>{if(busy)return;setConfirmMode("");setBusy(true);setState("正在等待硅基流动返回…");try{let result=await sfCall(mode,topic,mode==="ask"?q.trim():"",mode==="ask"?((course?.text||"").slice(0,3000)+"\n"+a.slice(0,1000)+"\n"+info).slice(0,5500):info.slice(0,3500));if(mode==="course"){let v={text:result.text,model:sfModel,date:new Date().toISOString()};setCourse(v);try{localStorage.setItem(SF_PREFIX+id,JSON.stringify(v));setState("课程已保存在本浏览器。")}catch{setState("课程已生成，但浏览器不允许保存。")}}else{setA(result.text);setState("问答已完成。")}if(result.usage)setState(s=>s+" 本次使用 "+result.usage.total_tokens+" tokens。");}catch(e){setState(e.message)}finally{setBusy(false)}};
-return sfJ("section",{className:"card article sf-panel",children:[sfH("h2",{children:"AI 学习 · "+topic}),sfH("p",{children:"先生成讲解、例题、练习与参考答案。AI 内容未审核，可能有错；不能直接作为掌握记录。"}),sfH("p",{children:sfKey?"当前模型："+sfModel:"未配置密钥，离线内容仍可正常学习。"}),!sfKey&&sfLink("去配置硅基流动","#settings"),course?sfJ("div",{className:"sf-answer",children:[sfH("small",{children:"已保存的 AI 课程 · "+course.model}),sfH("div",{className:"sf-text",children:course.text}),sfBtn("重新生成（另计费）",()=>setConfirmMode("course"),busy||!sfKey),sfBtn("删除此浏览器中的 AI 课程",()=>{if(window.confirm("删除已保存的这节 AI 课程？")){try{localStorage.removeItem(SF_PREFIX+id)}catch{}setCourse(null)}})]}):sfBtn("开始学习 · 生成课程",()=>setConfirmMode("course"),busy||!sfKey),sfH(AQQuiz,{topic,id,course,info},id),sfH("h3",{children:"随课提问"}),sfH("textarea",{rows:4,maxLength:1500,value:q,placeholder:"比如：为什么配方法要加上一次项系数一半的平方？",onChange:e=>setQ(e.target.value),"aria-label":"随课提问"}),sfBtn("向 AI 提问",()=>setConfirmMode("ask"),busy||!sfKey||!q.trim()),!!confirmMode&&sfJ("div",{className:"sf-consent",role:"alert",children:[sfH("strong",{children:"确认联网调用"}),sfH("p",{children:"将当前数学主题"+(confirmMode==="ask"?"、你的提问及本节讲解":"及知识摘要")+"发送至硅基流动；使用你自己的额度。模型："+sfModel+"；线路："+(sfTransport==="direct"?"官方浏览器直连":"网站转发")+"；最多输出 "+(confirmMode==="course"?1800:900)+" tokens，输入也会计费。不会自动重试。"}),sfJ("div",{className:"sf-actions",children:[sfBtn("确认调用",()=>request(confirmMode),busy),sfBtn("取消",()=>setConfirmMode(""))]})]}),state&&sfH("p",{role:"status",children:state}),a&&sfJ("div",{className:"sf-answer",children:[sfH("strong",{children:"AI 讲解"}),sfH("div",{className:"sf-text",children:a})]})]})}
+return sfJ("section",{className:"card article sf-panel",children:[sfH("h2",{children:"AI 学习 · "+topic}),sfH("p",{children:"先生成讲解、例题、练习与参考答案。AI 内容未审核，可能有错；不能直接作为掌握记录。"}),sfH("p",{children:sfKey?"当前模型："+sfModel:"未配置密钥，离线内容仍可正常学习。"}),!sfKey&&sfLink("去配置硅基流动","#settings"),course?sfJ("div",{className:"sf-answer",children:[sfH("small",{children:"已保存的 AI 课程 · "+course.model}),sfH("div",{className:"sf-text",children:course.text}),sfBtn("重新生成（另计费）",()=>setConfirmMode("course"),busy||!sfKey),sfBtn("删除此浏览器中的 AI 课程",()=>{if(window.confirm("删除已保存的这节 AI 课程？")){try{localStorage.removeItem(SF_PREFIX+id)}catch{}setCourse(null)}})]}):sfBtn("开始学习 · 生成课程",()=>setConfirmMode("course"),busy||!sfKey),sfH(AQQuiz,{topic,id,course,info},id),sfH("h3",{children:"随课提问"}),sfJ("div",{className:"sf-actions",children:["我该从哪里开始？","为什么可以这样做？","请换个简单例子。"].map(t=>sfBtn(t,()=>setQ(old=>(old+" "+t).trim().slice(0,1500)),busy||!!confirmMode))}),sfH("textarea",{rows:4,maxLength:1500,value:q,placeholder:"比如：为什么配方法要加上一次项系数一半的平方？",onChange:e=>setQ(e.target.value),"aria-label":"随课提问"}),sfBtn("向 AI 提问",()=>setConfirmMode("ask"),busy||!sfKey||!q.trim()),!!confirmMode&&sfJ("div",{className:"sf-consent",role:"alert",children:[sfH("strong",{children:"确认联网调用"}),sfH("p",{children:"将当前数学主题"+(confirmMode==="ask"?"、当前题干或知识摘要、你的提问、本节讲解及上次问答片段":"及知识摘要")+"发送至硅基流动；使用你自己的额度。模型："+sfModel+"；线路："+(sfTransport==="direct"?"官方浏览器直连":"网站转发")+"；最多输出 "+(confirmMode==="course"?1800:900)+" tokens，输入也会计费。不会自动重试。"}),sfJ("div",{className:"sf-actions",children:[sfBtn("确认调用",()=>request(confirmMode),busy),sfBtn("取消",()=>setConfirmMode(""))]})]}),state&&sfH("p",{role:"status",children:state}),a&&sfJ("div",{className:"sf-answer",children:[sfH("strong",{children:"AI 讲解"}),sfH("div",{className:"sf-text",children:a})]})]})}
 function SFCustom({slug}){let topic="数学";try{topic=decodeURIComponent(slug||"数学").slice(0,80)||"数学"}catch{}return sfJ(i.Fragment,{children:[sfH(Ge,{title:"自定义数学学习",sub:"按你输入的主题生成 AI 学习内容；不改变已审核的知识库。"}),sfH(SFStudy,{topic,id:"custom:"+topic},topic)]})}
 
 function qlAnalyze(a,b,c){const d=b*b-4*a*c;if(a===0)return {d:null,roots:[]};return {d,roots:d<0?[]:d===0?[-b/(2*a)]:[(-b-Math.sqrt(d))/(2*a),(-b+Math.sqrt(d))/(2*a)].sort((x,y)=>x-y)}}
@@ -928,6 +933,7 @@ function uiMath(s){
 }
 // Freehand scratch work stays on this device. Coordinates are independent of display size.
 function UIScratch({id}){
+ const [straight,F]=$.useState(false),[g,change,graphError]=v2Memo(V2_WORK+id+":graph",{show:false,a:0,b:1,c:0});
  const key=UI_PAD+id,el=$.useRef(null),active=$.useRef(null);
  const [lines,L]=$.useState(()=>{const data=aqRead(key,[]);return Array.isArray(data)?data.filter(Array.isArray):[]});
  const [undone,U]=$.useState([]),[msg,M]=$.useState("");
@@ -939,7 +945,7 @@ function UIScratch({id}){
  function paint(){
   const canvas=el.current;if(!canvas)return;
   const ctx=canvas.getContext("2d");if(!ctx)return;
-  ctx.clearRect(0,0,900,540);ctx.strokeStyle="#194ea1";ctx.lineWidth=4;ctx.lineCap="round";ctx.lineJoin="round";
+  ctx.clearRect(0,0,900,540);v2DrawGraph(ctx,g);ctx.strokeStyle="#194ea1";ctx.lineWidth=4;ctx.lineCap="round";ctx.lineJoin="round";
   function path(coords){
    if(coords.length<2)return;ctx.beginPath();ctx.moveTo(coords[0],coords[1]);ctx.lineTo(coords[0]+.1,coords[1]);
    for(let n=2;n<coords.length;n+=2)ctx.lineTo(coords[n],coords[n+1]);
@@ -947,36 +953,36 @@ function UIScratch({id}){
   }
   lines.forEach(path);if(active.current)path(active.current.points)
  }
- $.useEffect(paint,[lines]);
+ $.useEffect(paint,[lines,g]);
  function start(e){if(active.current||e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);active.current={id:e.pointerId,points:point(e)};paint()}
  function draw(e){
   if(!active.current||active.current.id!==e.pointerId)return;
   const pts=active.current.points,[x,y]=point(e);
   if(x===pts[pts.length-2]&&y===pts[pts.length-1])return;
-  pts.push(x,y);paint()
+  if(straight)pts.length=2;pts.push(x,y);paint()
  }
  function end(e){if(active.current?.id!==e.pointerId)return;const pts=active.current.points;active.current=null;U([]);commit([...lines,pts])}
  return hmJ("div",{className:"ui-scratch",children:[
   hmH("canvas",{width:900,height:540,ref:el,"aria-label":"本课手写草稿区",onPointerDown:start,onPointerMove:draw,onPointerUp:end,onPointerCancel:end,onLostPointerCapture:end}),
   hmH("div",{className:"hm-actions",children:[
-   hmBtn("撤销",()=>{U([...undone,lines[lines.length-1]]);commit(lines.slice(0,-1))},!lines.length),
+   hmBtn(straight?"切回手写":"画辅助线",()=>F(!straight)),hmBtn("撤销",()=>{U([...undone,lines[lines.length-1]]);commit(lines.slice(0,-1))},!lines.length),
    hmBtn("重做",()=>{commit([...lines,undone[undone.length-1]]);U(undone.slice(0,-1))},!undone.length),
    hmBtn("清空",()=>{if(window.confirm("清空这节课的手写草稿？")){U([]);commit([])}},!lines.length)
   ]}),
-  hmH("small",{role:"status",children:msg||"每节课单独保存在本机，草稿不会发送给 AI。"})
+  hmH("small",{role:"status",children:msg||graphError||"每节课单独保存在本机，草稿不会发送给 AI。"}),hmH(V2Graph,{g,change})
  ]})
 }
-function UIClassTools({node,lesson,step,allowAI}){
+function UIClassTools({node,lesson,c,step,reveal,allowAI}){
  const [tool,T]=$.useState(null);
  const open=name=>T(tool===name?null:name);
  $.useEffect(()=>{if(!allowAI&&tool==="ai")T(null)},[allowAI]);
  return hmJ("div",{className:"ui-tools",children:[
   hmJ("div",{className:"ui-toolrow",children:[
    hmJ("button",{className:"tone-teal",type:"button",onClick:()=>open("scratch"),"aria-expanded":tool==="scratch",children:[uiIcon("edit",18),"草稿板"]}),
-   allowAI&&hmJ("button",{className:"tone-purple",type:"button",onClick:()=>open("ai"),"aria-expanded":tool==="ai",children:[uiIcon("ai",18),"问家教"]})
+   hmJ("button",{type:"button",className:"tone-blue","aria-expanded":tool==="learn",onClick:()=>open("learn"),children:"学习工具"}),allowAI&&hmJ("button",{className:"tone-purple",type:"button",onClick:()=>open("ai"),"aria-expanded":tool==="ai",children:[uiIcon("ai",18),"问家教"]})
   ]}),
-  tool==="scratch"&&hmH(UIScratch,{id:node.id},node.id),
-  tool==="ai"&&allowAI&&hmH(SFStudy,{topic:node.name,id:node.id,info:"当前环节 "+chTitles[step]+"。请先给提示，引导学习者思考。"+lesson.idea+" "+lesson.example},node.id)
+  tool==="scratch"&&hmJ("div",{children:[hmH(UIScratch,{id:node.id},node.id),hmBtn("提交草稿 · 录入步骤",()=>open("learn"))]}),tool==="learn"&&hmH(V2Learning,{node,c,step,allowAI,reveal},node.id+":"+step),
+  tool==="ai"&&allowAI&&hmH(SFStudy,{topic:node.name,id:node.id,info:"当前环节 "+chTitles[step]+"。请先给提示，引导学习者思考。"+v2Prompt(c,step,reveal).join(" ")+" "+lesson.idea},node.id+":"+step)
  ]})
 }
 function UIClassBar({node,official,free}){
@@ -1162,6 +1168,7 @@ function v2Valid(k,x){
  if(k.startsWith(UI_PAD))return arr(x,p=>arr(p,Number.isFinite)&&p.length%2===0);
  if(k.startsWith(RP_KEY))return arr(x,txt);
  if(k.startsWith(V2_NOTE))return obj(x)&&txt(x.text)&&opt(x.saved,v=>typeof v==="boolean");
+ if(k.startsWith(V2_WORK)&&k.endsWith(":graph"))return obj(x)&&typeof x.show==="boolean"&&["a","b","c"].every(v=>Number.isFinite(x[v])&&Math.abs(x[v])<=5);
  if(k.startsWith(V2_WORK))return obj(x)&&['steps','reason','known','goal','plan','explain','mark','prompt','note','day'].every(n=>opt(x[n],txt));
  return !!v2Extra[k]?.(x)
 }
@@ -1246,6 +1253,241 @@ function mlLearningKey(k){
  return exact.includes(k)||Object.prototype.hasOwnProperty.call(v2Extra,k)||prefixes.some(p=>k.startsWith(p)&&k.length>p.length)
 }
 function mlLearningKeys(){return Object.keys(localStorage).filter(mlLearningKey)}
+// Local algebra checker. A triple [a,b,d] represents (a*x+b)/d with exact integers.
+function v2Linear(raw){
+ const s=raw.trim().replace(/[（]/g,"(").replace(/[）]/g,")").replace(/[÷]/g,"/").replace(/[×·]/g,"*").replace(/[−－–]/g,"-").replace(/[＋]/g,"+").replace(/X/g,"x");
+ const tokens=s.match(/\d+(?:\.\d+)?|\.\d+|\S/g)||[],bad=m=>{throw Error(m)};
+ if(!tokens.length||s.length>160||tokens.length>100)bad("每个式子限 160 字、100 个符号，请把长式拆开。");
+ let j=0;
+ function term(){
+  const t=tokens[j++];
+  if(t==="("){const z=sum();if(tokens[j++]!==")")bad("左括号缺少配对的右括号。");return z}
+  if(t==="+"||t==="-"){const [a,b,d]=term();return t==="-"?[-a,-b,d]:[a,b,d]}
+  if(t==="x")return [1n,0n,1n];
+  if(!t||!/^(\d+(\.\d+)?|\.\d+)$/.test(t))bad("请检查运算符。这里只能使用数字、x、括号和四则运算。");
+  return [0n,BigInt(t.replace(".","")),10n**BigInt(t.split(".")[1]?.length||0)]
+ }
+ function product(){
+  let [a,b,d]=term();
+  while(j<tokens.length){
+   const t=tokens[j];
+   if(t==="*"||t==="/")j++;
+   else if(t!=="("&&t!=="x")break;
+   else if(tokens[j-1]==="x"&&t==="x"||tokens[j-2]==="/")bad("请写出乘号，并用括号标清分母。");
+   const [m,n,r]=term();
+   if(t==="/"){
+    if(m)bad("分母含 x，需先确定取值范围，这里暂不判断。");
+    if(!n)bad("除数为 0，除法没有意义。");
+    a*=r;b*=r;d*=n
+   }else{
+    if(a&&m)bad("出现了 x 与 x 相乘，目前只检查一次式。");
+    a=a*n+b*m;b*=n;d*=r
+   }
+  }
+  return [a,b,d]
+ }
+ function sum(){
+  let [a,b,d]=product();
+  while(tokens[j]==="+"||tokens[j]==="-"){
+   const sign=tokens[j++]==="+"?1n:-1n,[m,n,r]=product();
+   a=a*r+sign*m*d;b=b*r+sign*n*d;d*=r
+  }
+  return [a,b,d]
+ }
+ const result=sum();
+ if(j!==tokens.length)bad("有多余的符号或缺少运算符。");
+ return result
+}
+function v2Line(line){
+ const parts=line.replace(/＝/g,"=").split("=");
+ if(parts.some(x=>!x.trim())||parts.length>2)throw Error("每行写一个完整式子或一个等式。连续等号请拆行。");
+ const [a,b,d]=v2Linear(parts[0]);
+ if(parts.length===1)return {kind:"expr",a,b,d};
+ const [m,n,r]=v2Linear(parts[1]),A=a*r-m*d,B=b*r-n*d;
+ if(!/[xX]/.test(line))return {kind:"expr",bad:B!==0n,a,b,d};
+ return {kind:A?"one":B?"none":"all",a:A,b:B}
+}
+function v2Inspect(steps){
+ const lines=steps.split(/\n/);
+ if(lines.length>24)return {message:"一次最多检查 24 行，请分段提交。"};
+ let prev,at=0,count=0;
+ for(let j=0;j<lines.length;j++){
+  const raw=lines[j].trim();if(!raw)continue;
+  const fail=(message,kind="",node="")=>({at:j+1,message:"第 "+(j+1)+" 行 · "+message,kind,node});
+  let z;try{z=v2Line(raw)}catch(e){return fail(e.message)}
+  if(z.bad)return fail("等号两边数值不一致。"+(/\/|÷/.test(raw)?"检查分母与通分，再算分子。":"先检查括号和正负号，再按先乘除后加减重算。"),"计算失误",/\/|÷/.test(raw)?"math.p.fracadd":"math.j.ratadd");
+  if(prev){
+   if((z.kind==="expr")!==(prev.kind==="expr"))return fail("上一行和这一行不是同一种式子，方程请始终保留等号两边。");
+   const same=z.kind===prev.kind&&(z.kind==="expr"?z.a*prev.d===prev.a*z.d&&z.b*prev.d===prev.b*z.d:z.kind!=="one"||z.a*prev.b===z.b*prev.a);
+   if(!same){
+    const ref="与第 "+at+" 行相比，"+(z.kind==="expr"?"式子的值发生变化。":"方程的解集变了。");
+    if(/[（(]/.test(lines[at-1])&&!/[（(]/.test(raw))return fail(ref+"先检查去括号，括号外的因数或负号要作用于每一项。","去括号","math.j.bracket");
+    if(z.kind!=="expr")return fail(ref+"检查移项的符号，两边是否同加、同减，或同乘除一个非零数。","等式变形","math.j.lineq");
+    const frac=/[÷/]/.test(raw+lines[at-1]);
+    return fail(ref+(frac?"先化成同分母，检查通分和约分。":"检查符号和常数项，只能合并同类项。"),"计算失误",frac?"math.p.fracadd":"math.j.ratadd")
+   }
+  }
+  prev=z;at=j+1;count++
+ }
+ if(!count||count===1&&(prev.kind!=="expr"||!/[=＝]/.test(lines[at-1])))return {message:"请写出起始式和下一行变形，或输入一个数字等式。"};
+ return {ok:true,message:(count===1?"等式两边数值一致。":count+" 行未发现不等价的变形。")+(prev.kind==="all"?"末行对任意 x 成立。":prev.kind==="none"?"末行方程无解。":"")+"仍需对照原题核实列式和结论。"}
+}
+
+const V2_WORDS=[
+ ["∈","属于","左边是元素，右边是集合。如 2∈{1,2}。"],
+ ["∉","不属于","如 3∉{1,2}。"],
+ ["⊆","子集","A 的每个元素都在 B 中，写成 A⊆B，允许相等。"],
+ ["∅","空集","没有元素。{∅} 却有一个元素。"],
+ ["∪","并集","至少出现一次就收进来。{1,2}∪{2,3}={1,2,3}。"],
+ ["∩","交集","两边都要有。{1,2}∩{2,3}={2}。"],
+ ["∀","任意","所有对象都要满足，找一个反例就能推翻。"],
+ ["∃","存在","找到一个符合条件的对象就能证实。"],
+ ["⇒","推出","下雨 ⇒ 地面湿，是假设的单向关系。地面湿也可能是洒水。"],
+ ["⇔","等价","两个方向都能推出。如实数 x 满足 x+1=3 ⇔ x=2。"],
+ ["≥","大于或等于","包含端点，x≥2 可以取 2。"],
+ ["≤","小于或等于","包含端点，x≤2 可以取 2。"],
+ ["≠","不等于","分母不能取零，1/x 要求 x≠0。"],
+ ["|x|","绝对值","数轴上到 0 的距离，|−3|=3。"],
+ ["√","算术平方根","√9=3，表示平方为 9 的非负数。"],
+ ["Δ","变化量或判别式","Δx 表示 x 的变化量。二次方程中 Δ=b²−4ac。"],
+ ["f(x)","函数值","把 x 输入函数 f。若 f(x)=2x，则 f(3)=6。"],
+ ["log","对数","log₂8=3 在问 2 的几次方是 8。"],
+ ["k","直线斜率","在 y=kx+b 中，横坐标增加 1，纵坐标变化 k。"],
+ ["→","方向或趋近","x→0 表示趋近于 0。字母上方箭头常表示向量。"],
+ ["⊥","垂直","两直线所成的角为直角。"],
+ ["∥","平行","同一平面内两条不重合的直线没有交点。"],
+ ["π","圆周率","圆的周长除以直径，约为 3.14159。"],
+ ["sin","正弦","直角三角形中，锐角的正弦等于对边长除以斜边长。"],
+ ["cos","余弦","直角三角形中，锐角的余弦等于邻边长除以斜边长。"],
+ ["tan","正切","直角三角形中，锐角的正切等于对边长除以邻边长。"],
+ ["P(A)","概率","事件 A 发生的可能性。0≤P(A)≤1。"],
+ ["Σ","求和","把指定范围的项相加。前 3 个正整数的和是 1+2+3。"],
+ ["f′","导数","f′(a) 表示函数在 a 处的瞬时变化率。"],
+ ["ℝ","实数","包括有理数和无理数，例如 −1、0、1/2 和 √2。"]
+];
+function v2Prompt(c,step,reveal){
+ if(!step)return [c.scene];
+ if(step===5)return chTest(c).map(q=>q.prompt);
+ if(step===4)return [c.lab?.[0]||["辨认集合中的元素","比较子集和原集合","观察两个集合的交、并和补","判断两个条件间的推出关系","改变命题的量词并否定结论"][chId(c.id)]];
+ const e=c.examples[step-1];
+ return [[e[0],e[1],!c.lab&&e[2],reveal&&e[c.lab?4:7]].filter(Boolean).join(" · ")]
+}
+function V2Words({c,prompt}){
+ const [query,Q]=$.useState("");
+ const needle=query.trim().toLowerCase(),entries=[...c.words.map(([name,desc,ex])=>[name,"本课",desc+" "+ex]),...V2_WORDS.filter(([sym])=>prompt.includes(sym)),...V2_WORDS.filter(([sym])=>!prompt.includes(sym))].filter(row=>!needle||row.join(" ").toLowerCase().includes(needle));
+ return hmJ("div",{children:[
+ hmH("input",{type:"search",placeholder:"查符号或概念，如 ∩、对数","aria-label":"搜索数学词典",value:query,onChange:e=>Q(e.target.value)}),
+ entries.length?entries.map(([sym,title,desc],j)=>hmJ("details",{children:[hmH("summary",{children:sym+" · "+title}),hmH("p",{children:uiMath(desc)})]},j)):hmH("p",{children:"没有找到，试试换一个关键词。"})
+ ]})
+}
+function v2Memo(key,empty){
+ const [d,D]=$.useState(()=>aqRead(key,empty)||empty),[error,E]=$.useState("");
+ function change(patch){
+  const next={...d,...patch,day:hmDate()};D(next);E(aqWrite(key,next)?"":"未保存，请检查设备剩余空间。")
+ }
+ return [d,change,error]
+}
+function V2Note({id}){
+ const [n,change,error]=v2Memo(V2_NOTE+id,{text:"",saved:false});
+ return hmJ("div",{children:[
+ hmBtn(n.saved?"取消收藏":"收藏本课",()=>change({saved:!n.saved})),
+ hmJ("label",{children:["我的笔记",hmH("textarea",{"aria-label":"我的笔记",placeholder:"用自己的话复述，写下一个例子和一个容易出错的地方。",maxLength:5000,value:n.text,onChange:e=>change({text:e.target.value})})]}),
+ hmH("small",{role:"status",children:error||"保存在本机，可在课程中心查看和打印。"})
+ ]})
+}
+function V2Shelf(){
+ const [q,Q]=$.useState("");
+ const notes=CHLessons.map(({id},j)=>({title:Go.get(id).name,j,n:aqRead(V2_NOTE+id,null)})).filter(x=>x.n&&(x.n.saved||x.n.text?.trim())).sort((a,b)=>String(b.n.day).localeCompare(String(a.n.day)));
+ if(!notes.length)return null;
+ const rows=notes.filter(x=>(x.title+x.n.text).includes(q.trim()));
+ return hmJ("details",{className:"v2 ui-fold v2-shelf",children:[
+ hmH("summary",{children:"我的收藏与笔记 · "+notes.length}),
+ hmH("input",{type:"search","aria-label":"搜索笔记",placeholder:"搜索课名或笔记",value:q,onChange:e=>Q(e.target.value)}),
+ rows.length>0&&hmBtn("打印当前笔记 / 存为 PDF",()=>window.print()),
+ rows.length?rows.map(x=>hmJ("section",{children:[hmH("a",{href:uiClassURL(x.j),children:(x.n.saved?"★ ":"")+x.title}),hmH("p",{style:{whiteSpace:"pre-wrap"},children:x.n.text})]},x.j)):hmH("p",{children:"没有匹配的笔记。"})
+ ]})
+}
+function V2Photo(){
+ const [url,U]=$.useState(""),[err,E]=$.useState("");
+ const pending=$.useRef(null);$.useEffect(()=>()=>pending.current?.abort(),[]);
+ return hmJ("details",{children:[
+ hmH("summary",{children:"对照照片手动录入"}),
+ hmH("small",{children:"只在当前页面预览，关闭后移除。不会上传或识别图片。"}),
+ hmH("input",{type:"file",accept:"image/jpeg,image/png,image/webp","aria-label":"预览本机图片",onChange:e=>{
+ const f=e.target.files?.[0];e.target.value="";if(!f)return;
+ pending.current?.abort();E("");U("");if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>12000000){E("请选择 12 MB 以内的 JPG、PNG 或 WebP。");return}const reader=new FileReader();pending.current=reader;reader.onload=()=>U(reader.result);reader.onerror=()=>E("无法读取图片。");reader.readAsDataURL(f)
+ }}),
+ url&&hmH("img",{src:url,alt:"待录入的草稿照片",style:{maxWidth:"100%",maxHeight:"55vh"},onError:()=>E("当前浏览器无法预览该图片。")}),
+ url&&hmBtn("移除预览",()=>U("")),err&&hmH("small",{role:"alert",children:err})
+ ]})
+}
+function v2Select(label,value,fn,rows){
+ return hmJ("label",{children:[label,hmH("select",{value,onChange:e=>fn(e.target.value),children:rows.map(([v,t])=>hmH("option",{value:v,children:t},v))})]})
+}
+function V2Sheet({id,prompt,allowAI,mode,workKey}){
+ const [d,change,error]=v2Memo(workKey,{}),[res,R]=$.useState(null),[hint,H]=$.useState("");
+ const input=(name,title,example,long=false)=>hmJ("label",{children:[title,hmH(long?"textarea":"input",{"aria-label":title,value:d[name]||"",placeholder:example,maxLength:long?3500:250,onChange:e=>{if(name==="steps")R(null);change({[name]:e.target.value,...name==="steps"&&{reason:""}})}})]});
+ const mark=d.mark?.trim(),parts=mark?prompt.split(mark):[prompt],j=chId(res?.node);
+ return hmJ("div",{children:[
+ hmH("p",{className:"hm-feedback",children:parts.flatMap((p,i)=>i?[hmH("mark",{children:mark},i),p]:[p])}),
+ mode==="read"?hmJ(i.Fragment,{children:[
+ input("mark","标出关键词","输入题干原文，如 至少"),mark&&parts.length===1&&hmH("small",{children:"未匹配到原文，检查空格和符号。"}),
+ input("known","已知条件","有哪些数、单位和范围？"),input("goal","要求什么","把问题换成自己的话。"),input("plan","我的第一步","先画图、设未知数，还是列式？")
+ ]}):hmJ(i.Fragment,{children:[
+ hmH(V2Photo,{}),
+ input("steps","逐行演算","2(x+3)=10\n2x+6=10\n2x=4",true),
+ hmH("small",{children:"请手动写出起始式，每行一个等式或等值算式。支持四则运算、分数、小数和一元一次方程。用 * 表示乘法。"}),
+ allowAI?hmBtn("提交草稿 · 本机检查",()=>{const result=v2Inspect(d.steps||"");R(result);change({reason:result.kind||"",prompt})},!d.steps?.trim(),true):hmH("p",{children:"独立检测期间只保存草稿，交卷后开放检查。"}),
+ allowAI&&res&&hmJ("div",{className:"hm-feedback"+(res.ok?"":" bad"),role:"status",children:[
+ hmH("strong",{children:res.message}),
+ res.kind&&hmH("p",{children:"可能的错因 · "+res.kind+"。请自行核对后修改，再次提交。"}),
+ j>=0&&res.node!==id&&hmLink("补习 · "+Go.get(res.node).name,uiClassURL(j)),
+ hmH("small",{children:"仅比较输入的式子，无法核对题意、证明、手写笔迹或最终得分。"})
+ ]}),
+ allowAI&&input("explain","讲给自己听","这一步为什么成立？如果换一个数，方法还成立吗？",true),
+ allowAI&&hmBtn("复述自查",()=>H(["提到了哪些已知条件？","说出用了什么规则和适用范围了吗？","试过代回原题或举一个反例吗？"].join(" "))),
+ allowAI&&hint&&hmH("p",{children:hint})
+ ]}),
+ hmH("small",{role:"status",children:error||"随本环节在设备上保存，不会发送给 AI。"})
+ ]})
+}
+function V2Learning({node,c,step,allowAI,reveal}){
+ const [mode,M]=$.useState("draft"),[at,A]=$.useState(0);
+ const prompts=v2Prompt(c,step,reveal),prompt=prompts[at],key=V2_WORK+node.id+":"+step+":"+at;
+ const options=[["draft","演算检查"],["read","拆解题意"],...allowAI?[["word","符号词典"],["note","笔记收藏"]]:[]];
+ const selected=options.some(v=>v[0]===mode)?mode:"draft";
+ return hmJ("div",{className:"v2",children:[
+ hmH("div",{className:"hm-actions",children:options.map(([k,t])=>hmH("button",{type:"button",className:"hm-link","aria-pressed":selected===k,onClick:()=>M(k),children:t},k))}),
+ prompts.length>1&&selected!=="note"&&v2Select("对应题目",at,v=>A(Number(v)),prompts.map((p,j)=>[j,"第 "+(j+1)+" 题"])),
+ selected==="word"?hmH(V2Words,{c,prompt}):selected==="note"?hmH(V2Note,{id:node.id}):hmH(V2Sheet,{id:node.id,prompt,allowAI,mode:selected,workKey:key},key)
+ ]})
+}
+function v2DrawGraph(ctx,g){
+ if(!g.show)return;
+ const X=x=>450+x*45,Y=y=>270-y*45;
+ ctx.strokeStyle="#bbcde0";ctx.lineWidth=1;ctx.beginPath();
+ for(let k=-9;k<10;k++){ctx.moveTo(X(k),0);ctx.lineTo(X(k),540)}
+ for(let k=-5;k<6;k++){ctx.moveTo(0,Y(k));ctx.lineTo(900,Y(k))}
+ ctx.stroke();
+ ctx.strokeStyle="#4b5c74";ctx.lineWidth=2;ctx.beginPath();
+ ctx.moveTo(0,270);ctx.lineTo(900,270);ctx.moveTo(450,0);ctx.lineTo(450,540);ctx.stroke();
+ ctx.font="20px sans-serif";ctx.fillStyle="#30455a";
+ for(const [label,x,y] of [["0",429,293],["1",490,293],["1",431,232],["x",882,260],["y",458,19]])ctx.fillText(label,x,y);
+ ctx.strokeStyle="#c7520a";ctx.lineWidth=4;ctx.beginPath();
+ for(let k=0;k<=900;k++){const x=(k-450)/45,v=Y(g.a*x*x+g.b*x+g.c);if(!k)ctx.moveTo(k,v);else ctx.lineTo(k,v)}
+ ctx.stroke()
+}
+function V2Graph({g,change}){
+ const sign=t=>t<0?" − "+Math.abs(t):" + "+t;
+ return hmJ("div",{className:"v2",children:[
+ hmBtn(g.show?"隐藏图像":"叠加函数图像",()=>change({show:!g.show})),
+ g.show&&hmJ("div",{children:[
+ hmH("strong",{children:"y = "+g.a+"x²"+sign(g.b)+"x"+sign(g.c)}),
+ hmH("small",{children:"每格 1 个单位。令 a=0 观察直线。改变 c，观察图像与纵轴的交点。"}),
+ ...["a","b","c"].map(k=>hmJ("label",{children:[k+" = "+g[k],hmH("input",{"aria-label":"调整 "+k,type:"range",min:-5,max:5,step:.5,value:g[k],onChange:e=>change({[k]:Number(e.target.value)})})]},k))
+ ]})
+ ]})
+}
 function MLReset(){
  const [confirm,C]=$.useState(false),[msg,M]=$.useState("");
  function backup(){
@@ -1471,6 +1713,7 @@ function MLClasses({stage}){
  return hmJ("div",{className:"ui-page",children:[
  uiHeading("课程中心","自由选课 · "+all.length+" 节数学互动课",hmH("a",{className:"ui-link",href:"#knowledge",children:"知识库"})),
  hmJ("label",{className:"ui-input",children:[uiIcon("search"),hmH("input",{type:"search",placeholder:"搜索所有学段的章节、课程和知识点","aria-label":"查找互动课",value:q,onChange:e=>Q(e.target.value)}),q&&hmH("button",{type:"button","aria-label":"清空搜索",onClick:()=>Q(""),children:uiIcon("close",17)})]}),
+ !term&&hmH(V2Shelf,{}),
  !term&&hmH("div",{role:"group",className:"ui-tabs","aria-label":"切换学段",children:uiStages.map(([value,label])=>hmH("a",{href:"#classes/"+value,"aria-current":picked===value?"page":undefined,children:label},value))}),
  hmJ("div",{className:"ui-split",children:[hmH("small",{role:"status",children:(term?"跨学段搜索 · ":"本学段 · ")+found.length+" 节互动课"}),!term&&hmH("small",{children:"自由学习不占计划额度"})]}),
  !term&&entry&&!s.chapters?.[last]?.passed&&hmH("div",{className:"ui-box",children:uiRow("play","blue","继续 · "+entry.n.name,chTitles[s.chapters?.[last]?.step||0],uiClassURL(entry.j))}),
@@ -1735,7 +1978,7 @@ function CHRoom({index}){
  blocked&&p("今日计划已满，进度已保留。明天可从这里继续。"),
  needsReview?hmJ("div",{children:[p("此前的学习记录已保留。当前任务需要重新独立作答。"),hmBtn("开始本次检测",()=>move(5,{answers:{},graded:false,passed:false,routeDate:null,reviewFor:rec?.date,first:true}),false,true),hmBtn("从引入回顾",()=>move(0,{answers:{},graded:false,passed:false,routeDate:null,reviewFor:rec?.date,first:true}))]}):
  (!blocked||graded&&step===5)&&hmJ(i.Fragment,{children:[hmH("progress",{max:6,value:step+1,className:"hm-progress"}),hmH("strong",{children:(step<3?"第一段":"第二段")+" · "+(step+1)+" / 6　"+chTitles[step]}),...body,row([step>0&&!blocked&&hmBtn("上一步",()=>move(step-1)),can&&!blocked&&hmBtn(next,()=>move(step+1,patch,charge),false,true)])]}),
- !blocked&&hmH(UIClassTools,{node:n,lesson,step,allowAI:step!==5||!!graded}),
+ !blocked&&hmH(UIClassTools,{node:n,lesson,c,step,reveal:!!d.reveal?.[step],allowAI:step!==5||!!graded}),
  !blocked&&(step!==5||graded)&&hmH("div",{className:"ui-supplement",children:fold("原微课与补充练习",hmJ("div",{children:[p(lesson.idea),p(lesson.example),p(lesson.pit),[8,10,12,31,32,46,47].includes(lesson.index)&&hmH(MLDemo,{n:lesson.index}),index<3&&hmH(HMSetLab,{}),hmH(HMQuiz,{supplement:true,questions:lesson.questions,id,topic:n.name,round:rec?.date||"first",onPass:()=>{location.hash="#chapter"}}),smallNote()]}))}),
  official&&hmBtn("暂缓本课",()=>{if(confirm("保留课堂步骤，暂缓本课并安排补学？")){const now=hmLoad();if(hmSave(hmRecord(now,id,"defer")))location.hash="#high";else W("未能保存")}})
  ]});
