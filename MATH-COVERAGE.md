@@ -2,7 +2,7 @@
 
 基线 [66f685e](https://github.com/ytao0869-source/mindlab/tree/66f685e) 的 219 个能力节点和 444 条直接先修边，逐 ID 检查无断链、无环。按能进入课堂、做例题、操作实验并交独立卷的标准计数。目录中的 course_status、review_status 与课堂代码分离，短讲、筛查题、外链、实验室和 AI 缓存均不单算一课。
 
-现有 146 个独立课堂（584 道独立题），2 个映射，覆盖 148/219。当前目录缺 71 个，小学 20、初中 51，其中 25 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
+现有 156 个独立课堂（624 道独立题），2 个映射，覆盖 158/219。当前目录缺 61 个，小学 19、初中 42，其中 19 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
 
 ## 判定与局限
 
@@ -53,7 +53,7 @@ math.p.area | 图形与几何 · 借助割补推导矩形三角形平行四边�
 math.p.circle | 图形与几何 · 辨别直径半径并计算简单圆周长和面积 | ★ 缺课 | p.area、p.decimalcalc | 待核
 math.p.volume | 图形与几何 · 计算长方体正方体圆柱的表面积和体积 | ★ 缺课 | p.area、p.circle | 待核
 math.p.motion | 图形与几何 · 识别轴对称平移旋转及其不变量 | 缺课 | p.angle、p.perim | 待核
-math.p.coord | 图形与几何 · 用有序数对在网格上定位 | 缺课 | p.place、p.motion | 待核
+math.p.coord | 图形与几何 · 用有序数对在网格上定位 | [有课 147](https://ytao0869-source.github.io/mindlab/#chapter/147/free) | p.place、p.motion | 待核
 math.p.collect | 统计与概率 · 分类并将数据填写到统计表 | 缺课 | p.place | 待核
 math.p.chart | 统计与概率 · 由条形折线扇形图提取并比较数据 | 缺课 | p.collect、p.percent | 待核
 math.p.avg | 统计与概率 · 计算平均值并解释代表水平 | 缺课 | p.collect、p.divide | 待核
@@ -95,17 +95,17 @@ math.j.complete | 一元二次方程 · 利用完全平方项将二次方程化�
 math.j.formula | 一元二次方程 · 由判别式判根的个数并计算根 | [有课 144](https://ytao0869-source.github.io/mindlab/#chapter/144/free) | j.complete、j.radcalc | 待核
 math.j.vieta | 一元二次方程 · 利用根的和与积进行简单求值 | [有课 145](https://ytao0869-source.github.io/mindlab/#chapter/145/free) | j.formula | 待核
 math.j.quadmodel | 一元二次方程 · 建立面积增长模型并筛选实际根 | [有课 146](https://ytao0869-source.github.io/mindlab/#chapter/146/free) | j.formula、j.eqmodel | 待核
-math.j.coord | 坐标系 · 辨认象限并根据有序坐标定位点 | ★ 缺课 | p.coord、j.signed | 待核
-math.j.coordchange | 坐标系 · 由图形平移方向求顶点坐标变化 | ★ 缺课 | j.coord、p.motion | 待核
-math.j.function | 函数 · 判断变量间是否存在唯一确定对应 | ★ 缺课 | j.expr、j.coord | 人教24·章级
+math.j.coord | 坐标系 · 辨认象限并根据有序坐标定位点 | [有课 148](https://ytao0869-source.github.io/mindlab/#chapter/148/free) | p.coord、j.signed | 待核
+math.j.coordchange | 坐标系 · 由图形平移方向求顶点坐标变化 | [有课 149](https://ytao0869-source.github.io/mindlab/#chapter/149/free) | j.coord、p.motion | 待核
+math.j.function | 函数 · 判断变量间是否存在唯一确定对应 | [有课 150](https://ytao0869-source.github.io/mindlab/#chapter/150/free) | j.expr、j.coord | 人教24·章级
 math.j.domain | 函数 · 结合分母根式和实际条件判断取值 | [有课 20](https://ytao0869-source.github.io/mindlab/#chapter/20/free) | j.function、j.rationalexpr、j.rad、j.ineq | 待核
-math.j.graph | 函数 · 在表格图象解析式间转换并解释函数值 | ★ 缺课 | j.function、j.coord | 待核
-math.j.linearform | 一次函数 · 判断一次函数表达式并识别正比例特例 | 缺课 | j.function、j.expr | 待核
+math.j.graph | 函数 · 在表格图象解析式间转换并解释函数值 | [有课 151](https://ytao0869-source.github.io/mindlab/#chapter/151/free) | j.function、j.coord | 待核
+math.j.linearform | 一次函数 · 判断一次函数表达式并识别正比例特例 | [有课 152](https://ytao0869-source.github.io/mindlab/#chapter/152/free) | j.function、j.expr | 待核
 math.j.slope | 一次函数 · 由两点的变化量求斜率并解释增减 | [有课 17](https://ytao0869-source.github.io/mindlab/#chapter/17/free) | j.linearform、j.graph、p.ratio | 待核
-math.j.intercept | 一次函数 · 求坐标轴交点并解释纵截距 | 缺课 | j.linearform、j.lineq | 待核
-math.j.linegraph | 一次函数 · 用两点绘制直线并判断性质 | 缺课 | j.slope、j.intercept | 待核
-math.j.fitline | 一次函数 · 利用两个点解出一次函数参数 | ★ 缺课 | j.slope、j.intercept、j.sys | 待核
-math.j.linecross | 一次函数 · 用直线交点与代数方程理解解 | ★ 缺课 | j.fitline、j.syselim | 待核
+math.j.intercept | 一次函数 · 求坐标轴交点并解释纵截距 | [有课 153](https://ytao0869-source.github.io/mindlab/#chapter/153/free) | j.linearform、j.lineq | 待核
+math.j.linegraph | 一次函数 · 用两点绘制直线并判断性质 | [有课 154](https://ytao0869-source.github.io/mindlab/#chapter/154/free) | j.slope、j.intercept | 待核
+math.j.fitline | 一次函数 · 利用两个点解出一次函数参数 | [有课 155](https://ytao0869-source.github.io/mindlab/#chapter/155/free) | j.slope、j.intercept、j.sys | 待核
+math.j.linecross | 一次函数 · 用直线交点与代数方程理解解 | [有课 156](https://ytao0869-source.github.io/mindlab/#chapter/156/free) | j.fitline、j.syselim | 待核
 math.j.linemodel | 一次函数 · 用分段或线性关系比较计费方案 | 缺课 | j.fitline、j.domain、j.ineqmodel | 待核
 math.j.inverse | 反比例函数 · 识别关系并确定比例系数 | 缺课 | j.function、p.prop | 义教22·新版待核
 math.j.inversegraph | 反比例函数 · 判断象限分布与同支单调性 | ★ 缺课 | j.inverse、j.graph | 义教22·新版待核
