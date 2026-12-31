@@ -2,7 +2,7 @@
 
 基线 [66f685e](https://github.com/ytao0869-source/mindlab/tree/66f685e) 的 219 个能力节点和 444 条直接先修边，逐 ID 检查无断链、无环。按能进入课堂、做例题、操作实验并交独立卷的标准计数。目录中的 course_status、review_status 与课堂代码分离，短讲、筛查题、外链、实验室和 AI 缓存均不单算一课。
 
-现有 129 个独立课堂（516 道独立题），2 个映射，覆盖 131/219。当前目录缺 88 个，小学 20、初中 68，其中 34 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
+现有 140 个独立课堂（560 道独立题），2 个映射，覆盖 142/219。当前目录缺 77 个，小学 20、初中 57，其中 29 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
 
 ## 判定与局限
 
@@ -63,17 +63,17 @@ math.p.chance | 统计与概率 · 比较事件可能性并记录重复试验 | 
 
 ID | 章节与能力 | 课堂 | 直接先修 | 核实范围
 ---|---|---|---|---
-math.j.signed | 有理数 · 用符号表达相对量 | 缺课 | p.place、p.word | 义教25·第四学段
-math.j.abs | 有理数 · 在数轴上定位并比较相反数绝对值 | 缺课 | j.signed、p.coord | 义教25·第四学段
+math.j.signed | 有理数 · 用符号表达相对量 | [有课 130](https://ytao0869-source.github.io/mindlab/#chapter/130/free) | p.place、p.word | 义教25·第四学段
+math.j.abs | 有理数 · 在数轴上定位并比较相反数绝对值 | [有课 131](https://ytao0869-source.github.io/mindlab/#chapter/131/free) | j.signed、p.coord | 义教25·第四学段
 math.j.ratadd | 有理数 · 按符号和绝对值完成加减 | [有课 7](https://ytao0869-source.github.io/mindlab/#chapter/7/free) | j.abs、p.fracadd | 义教25·第四学段
-math.j.ratmul | 有理数 · 依据符号法则进行乘除 | 缺课 | j.ratadd、p.fracmul | 义教25·第四学段
+math.j.ratmul | 有理数 · 依据符号法则进行乘除 | [有课 132](https://ytao0869-source.github.io/mindlab/#chapter/132/free) | j.ratadd、p.fracmul | 义教25·第四学段
 math.j.power | 有理数 · 理解底数指数并区分负数乘方括号 | [有课 8](https://ytao0869-source.github.io/mindlab/#chapter/8/free) | j.ratmul、p.order | 义教25·第四学段
 math.j.sci | 有理数 · 用科学记数法表示数量级 | 缺课 | j.power、p.decimal | 待核
-math.j.expr | 整式 · 用代数式表达关系并代入求值 | ★ 缺课 | p.symbol、j.ratadd | 待核
-math.j.term | 整式 · 区分系数次数同类项并合并同类项 | 缺课 | j.expr、j.power | 义教25·第四学段
+math.j.expr | 整式 · 用代数式表达关系并代入求值 | [有课 136](https://ytao0869-source.github.io/mindlab/#chapter/136/free) | p.symbol、j.ratadd | 待核
+math.j.term | 整式 · 区分系数次数同类项并合并同类项 | [有课 137](https://ytao0869-source.github.io/mindlab/#chapter/137/free) | j.expr、j.power | 义教25·第四学段
 math.j.bracket | 整式 · 去括号并合并同类项 | [有课 9](https://ytao0869-source.github.io/mindlab/#chapter/9/free) | j.term、j.ratadd | 待核
-math.j.explaw | 整式 · 用整式乘法与幂运算律计算 | ★ 缺课 | j.bracket、j.power | 义教25·第四学段
-math.j.ident | 整式 · 识别平方差与完全平方公式 | ★ 缺课 | j.explaw | 义教25·第四学段
+math.j.explaw | 整式 · 用整式乘法与幂运算律计算 | [有课 138](https://ytao0869-source.github.io/mindlab/#chapter/138/free) | j.bracket、j.power | 义教25·第四学段
+math.j.ident | 整式 · 识别平方差与完全平方公式 | [有课 139](https://ytao0869-source.github.io/mindlab/#chapter/139/free) | j.explaw | 义教25·第四学段
 math.j.factor | 整式 · 选择提公因式与公式法分解多项式 | [有课 14](https://ytao0869-source.github.io/mindlab/#chapter/14/free) | j.ident | 待核
 math.j.lineq | 方程与不等式 · 去分母去括号移项合并求解 | [有课 10](https://ytao0869-source.github.io/mindlab/#chapter/10/free) | p.eq、j.bracket、j.ratmul | 待核
 math.j.eqmodel | 方程与不等式 · 从数量关系设未知数列方程并检验 | 缺课 | j.lineq、p.word | 待核
@@ -82,10 +82,10 @@ math.j.syselim | 方程与不等式 · 用加减消元求交集并复核两式 |
 math.j.ineq | 方程与不等式 · 依据性质求解并在数轴表示 | [有课 11](https://ytao0869-source.github.io/mindlab/#chapter/11/free) | j.lineq、j.abs | 待核
 math.j.ineqsys | 方程与不等式 · 用数轴交集求不等式组 | [有课 12](https://ytao0869-source.github.io/mindlab/#chapter/12/free) | j.ineq | 待核
 math.j.ineqmodel | 方程与不等式 · 把资源限制写成不等式并选择可行解 | 缺课 | j.ineqsys、j.eqmodel | 待核
-math.j.root | 实数与二次根式 · 辨别平方根算术平方根与立方根 | 缺课 | j.power、j.abs | 义教25·第四学段
-math.j.real | 实数与二次根式 · 识别有理数无理数并比较 | ★ 缺课 | j.root、j.abs | 义教25·第四学段
-math.j.rad | 实数与二次根式 · 辨认有意义的范围并化为最简根式 | 缺课 | j.real、j.factor | 待核
-math.j.radcalc | 实数与二次根式 · 正确完成同类根式及乘除运算 | ★ 缺课 | j.rad、j.ident | 待核
+math.j.root | 实数与二次根式 · 辨别平方根算术平方根与立方根 | [有课 133](https://ytao0869-source.github.io/mindlab/#chapter/133/free) | j.power、j.abs | 义教25·第四学段
+math.j.real | 实数与二次根式 · 识别有理数无理数并比较 | [有课 134](https://ytao0869-source.github.io/mindlab/#chapter/134/free) | j.root、j.abs | 义教25·第四学段
+math.j.rad | 实数与二次根式 · 辨认有意义的范围并化为最简根式 | [有课 135](https://ytao0869-source.github.io/mindlab/#chapter/135/free) | j.real、j.factor | 待核
+math.j.radcalc | 实数与二次根式 · 正确完成同类根式及乘除运算 | [有课 140](https://ytao0869-source.github.io/mindlab/#chapter/140/free) | j.rad、j.ident | 待核
 math.j.rationalexpr | 分式 · 求有意义的范围并约分通分 | 缺课 | j.factor、p.fracequiv | 待核
 math.j.rationalcalc | 分式 · 完成分式四则混合运算 | ★ 缺课 | j.rationalexpr、p.fracmul | 待核
 math.j.rationaleq | 分式 · 去分母求解并验增根 | [有课 15](https://ytao0869-source.github.io/mindlab/#chapter/15/free) | j.rationalcalc、j.lineq | 待核
