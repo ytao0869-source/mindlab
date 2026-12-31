@@ -774,19 +774,48 @@ function v2Variants(item){
  const seen=new Set([item.q.prompt]);
  return pool.filter(q=>{if(!q||seen.has(q.prompt)||!aqCleanQuestions([q]))return false;seen.add(q.prompt);return true})
 }
+// Only follow evidence. A missing assessment is neutral. Completed branches stop the search.
+function mlTrace(id,s){
+ const wrong=v2Wrong().filter(x=>x.source!=="ai"&&x.lastCorrect!==true);
+ const screen=new Set(s.screen.done?hmItems().filter(q=>["wrong","unknown"].includes(s.screen.answers[q.id]?.status)).map(q=>q.node):[]);
+ const known=new Map(),root=aqRead(HM_KEY+":pre:"+id,{}),queue=[[id]],visited=new Set([id]),options=[];
+ for(const path of queue){
+  const parent=path.at(-1),local=parent===id?root:aqRead(HM_KEY+":pre:"+parent,{});
+  for(const child of Go.get(parent)?.prerequisites||[]){
+   if(!Go.has(child)||path.includes(child))continue;
+   const k=mlCanonical(child),flag=root?.[child]||local?.[child];
+   if(flag==="ok"||flag==="later"||uiLessonDone(s,k)||s.records[child]?.status==="pass")continue;
+   const attempt=s.chapters?.[k],misses=wrong.filter(x=>x.node===child||x.node===k);
+   const signal=flag==="miss"?"先修检查未通过":attempt?.graded&&!attempt.passed?"小测有待订正题":misses.length?"有待订正题":screen.has(child)?"筛查答错或选了不会":"";
+   const chain=path.concat(child);
+   if(signal&&!known.has(k)&&k!==mlCanonical(id)&&chId(k)>=0){
+    known.set(k,true);options.push({id:child,chain,signal,repeat:misses.length>1||misses.some(x=>x.misses>1)})
+   }
+   if(!visited.has(child)){visited.add(child);queue.push(chain)}
+  }
+ }
+ return options.filter(x=>!options.some(y=>y.chain.slice(1,-1).includes(x.id))).sort((a,b)=>Number(b.repeat)-Number(a.repeat)||a.chain.length-b.chain.length)[0]
+}
+function mlProblemTag(item){
+ let n=0;for(const c of item.id)n=(Math.imul(n,31)+c.charCodeAt(0))>>>0;
+ return n.toString(36)
+}
+function mlReturnTag(){return /^errors\/back\/([a-z0-9]{1,7})$/.exec(kc())?.[1]}
+function mlRetryURL(item){return "#errors/back/"+mlProblemTag(item)}
+function mlRemedyURL(j,item){return "#chapter/"+(j+1)+"/via/problem/"+mlProblemTag(item)+"/free"}
 function v2Guide(item,s=hmLoad()){
- const own=Go.get(item.node),pre=own?.prerequisites||[],pass=id=>s.records[id]?.status==="pass"||s.chapters?.[id]?.passed,check=aqRead(HM_KEY+":pre:"+item.node,{});
- const gap=pre.find(id=>Go.has(id)&&!pass(id)&&check?.[id]!=="ok"&&(check?.[id]==="miss"||s.screen.done&&hmItems().some(q=>q.node===id&&["unknown","wrong"].includes(s.screen.answers[q.id]?.status))));
+ const own=Go.get(item.node),pre=own?.prerequisites||[],pass=id=>uiLessonDone(s,mlCanonical(id));
+ const trace=mlTrace(item.node,s),gap=trace?.id;
  const num=item.q.kind==="number"&&aqNum(item.response),reason=item.reason;
  let why="",target=item.node,title="回看本课",category="";
- if(item.clue==="填写不一致"&&item.response!=="__unknown__"){category="填写不一致";why=item.clueText||"先核对演算结果和填写的数字。"}else if(gap){category="先修缺口";why="先修检查或筛查中有未通过的前置项，可先补一小步。"}
+ if(item.clue==="填写不一致"&&item.response!=="__unknown__"){category="填写不一致";why=item.clueText||"先核对演算结果和填写的数字。"}else if(gap){category="先修缺口";why="相关路径 "+trace.chain.map(k=>Go.get(k).name).join(" → ")+"。末项"+trace.signal+"。这是待验证的线索，不能据此断定原因。"}
  else if(item.response==="__unknown__"){category="尚未学过";why="上次选择了不会。可以先看引入，再做基础题。"}
  else if(item.clue){category=["函数规则","函数代入","不等号方向","端点取舍","区间交集","漏解"].includes(item.clue)?"概念不清":"计算失误";why="草稿检查提示「"+item.clue+"」 · "+(item.clueText||"核对首次不等价的两行。");if(!reason&&Go.has(item.clueNode)){target=item.clueNode;title=target===item.node?"回看本课":"补习相关步骤"}}
  else if(typeof num==="number"&&num!==0&&Math.abs(num+aqNum(item.q.answer))<1e-9){category="计算失误";why="数值大小相同、符号相反，检查负号和移项。"}
  else if((item.misses||0)>1){category="解法不熟";why="这道题多次出错。先回到例题，复述第一步的依据。"}
  else {why="单次答错不能确定原因。对照演算后，选一个最接近的错因。"}
  const focus=reason||category;
- if(focus==="先修缺口"){const id=gap||pre.find(id=>Go.has(id)&&!pass(id))||pre.find(id=>Go.has(id));if(id){target=id;title=gap?"建议先补":"可选先修"}}
+ if(focus==="先修缺口"){const id=gap||pre.find(id=>Go.has(id)&&!pass(id))||pre.find(id=>Go.has(id));if(id){target=id;title=gap?"建议先检查":"可选先修"}}
  const actions={"填写不一致":"先核对抄写、负号和小数点，再独立换题验证。","读题遗漏":"标出条件和目标，再重做原题。","计算失误":"逐行重算，第一次结果有差异时停下来检查。","概念不清":"先用自己的话解释定义，再举一个反例。","解法不熟":"拆开例题的第一步，完成后换题检验。","先修缺口":"先核对前置知识，未测试不代表不会。","尚未学过":"从生活情境开始，先学一个概念。","其他":"先回看题干，写下卡住的那一步。"};
  return {category,focus,why:reason?actions[reason]:why,target:Go.get(target),title}
 }
@@ -1046,7 +1075,7 @@ function mlTrainNext(db,focus){
   else if(last.correct)why="上题答对了，换一组条件，检验能否独立迁移。";
   else if(rows.length===1){
    const mismatch=last.reason==="填写不一致"||!last.reason&&last.clue==="填写不一致";
-   const chosen=mismatch||last.reason==="计算失误"||last.reason==="读题遗漏"?null:related||deps.find(weak)||deps.find(x=>!uiLessonDone(s,x))||deps[0];
+   const chosen=mismatch||last.reason==="计算失误"||last.reason==="读题遗漏"?null:mlTrace(focus,s)?.id||related||deps.find(weak)||deps.find(x=>!uiLessonDone(s,x))||deps[0];
    if(chosen){node=chosen;why=related?"根据之前的错因记录，检查这一步相关的基础。":weak(chosen)?"这项基础已有待订正的记录，先检查它。":"先做一道相关先修题，确认是否需要补学。未测不代表不会。"}
    else why=mismatch?"先核对最后一行和填写的数，再用同类题检验。":last.reason==="读题遗漏"?"重读限制条件和单位，再试一道同知识点新题。":last.reason==="计算失误"?"先检查符号与中间计算，再试一次。":"换一道同知识点题。可以先复述刚才的做法。"
   }else why="最后一题回到当前知识点，换一个数值独立验证。"
@@ -1347,11 +1376,13 @@ function v2Bank(c){
 }
 function v2BackURL(j){
  const origin=kc().split("/"),from=origin[0]==="chapter"?origin[1]:"";
+ if(origin[2]==="via"&&origin[3]==="problem"&&/^[a-z0-9]{1,7}$/.test(origin[4]))return "#chapter/"+(j+1)+"/via/problem/"+origin[4]+"/free";
  if(origin[0]==="drill")return mlStudyLink(CHLessons[j].id);return "#chapter/"+(j+1)+"/via/"+(from?(kc().endsWith("/free")?"lesson":"route")+"/"+from:"errors")+"/free"
 }
 function V2Back(){
  const [,id,via,kind,n]=kc().split("/");
  if(via!=="via")return null;
+ if(kind==="problem"&&/^[a-z0-9]{1,7}$/.test(n))return hmLink("返回原题重测","#errors/back/"+n,true);
  if(kind==="drill")return hmLink("返回自适应练习","#drill");if(kind==="errors")return hmLink("返回错题本","#errors");
  const j=Number(n)-1,c=CHLessons[j];
  return c?hmLink("回原课 · "+Go.get(c.id).name,kind==="route"?"#chapter/"+(j+1):uiClassURL(j)):null
@@ -1392,7 +1423,7 @@ function V2Suggestion(){
  return uiRow("wrong","orange",x.active?"继续今日订正":"建议先订正 · "+x.topic,"到期或未订正 "+x.count+" 道，选做一组约 15 分钟","#errors")
 }
 function AQRetry({item,change}){
- const [answer,A]=$.useState(""),[attempt,S]=$.useState(null),[variant,V]=$.useState(()=>item.retryQ||null),drawn=$.useRef([...(item.recent||[])]);
+ const [answer,A]=$.useState(""),[attempt,S]=$.useState(null),[variant,V]=$.useState(()=>mlReturnTag()===mlProblemTag(item)?null:item.retryQ||null),drawn=$.useRef([...(item.recent||[])]);
  const pool=v2Variants(item),q=variant||item.q,g=v2Guide(item),j=chId(g.target?.id);
  function submit(){
   if(attempt||!answer.trim()||q.kind==="number"&&aqNum(answer)===null)return;
@@ -1401,6 +1432,7 @@ function AQRetry({item,change}){
  }
  function swap(x){A("");S(null);V(x);if(x)drawn.current=[x.prompt,...drawn.current.filter(p=>p!==x.prompt)].slice(0,12)}
  return hmJ("div",{className:"aq-card v2",children:[
+ mlReturnTag()===mlProblemTag(item)&&hmH("strong",{children:"原题重测 · 独立作答后核对，不改原小测成绩"}),
  hmH("small",{children:item.topic+" · "+v2Source(item)+" · 收录 "+(item.misses||1)+" 次 · 复练 "+(item.reviews||0)+" 次"}),
  hmH("strong",{children:!item.lastCorrect?"待订正":v2Due(item)?"间隔复习到期":item.due?"下次复习 "+item.due:"已订正 · 旧记录无到期日"}),
  hmJ("div",{className:"hm-actions",children:[
@@ -1416,7 +1448,7 @@ function AQRetry({item,change}){
  hmH("summary",{children:"错因与补学"+(item.reason?" · "+item.reason:"")}),
  hmH("p",{children:(item.reason?"我的选择 · ":g.category?"可能是"+g.category+" · ":"")+g.why}),
  v2Select("我的错因",item.reason||"",x=>change(item.id,row=>({...row,reason:x})),[["","尚未确认"],...V2_REASONS.map(t=>[t,t])]),
- mlShort(item.node)&&hmH("p",{children:ML_SHORT[item.node]}),g.target&&hmLink(g.title+" · "+g.target.name,j>=0?v2BackURL(j):"#knowledge/"+g.target.id),
+ mlShort(item.node)&&hmH("p",{children:ML_SHORT[item.node]}),g.target&&hmLink(g.title+" · "+g.target.name,j>=0?mlRemedyURL(j,item):"#knowledge/"+g.target.id),
  hmH("small",{children:"有互动课时，可从课堂顶部直接返回错题本。订正结果不会修改课堂小测成绩。"})
  ]})
  ]})
@@ -1425,7 +1457,8 @@ function AQWrongBook(){
  const [pinned,Pin]=$.useState(""),[items,S]=$.useState(v2Wrong),[filter,F]=$.useState(""),[reason,R]=$.useState(""),[scope,B]=$.useState(""),[origin,O]=$.useState(""),[msg,M]=$.useState(""),[limit,L]=$.useState(8),[pack,P]=$.useState(()=>v2Session());
  const today=hmDate(),due=v2DueList(items),active=pack&&!pack.done&&pack.day===today,available=hmUsed(hmLoad())<3;
  const list=active?pack.ids.map(id=>items.find(x=>x.id===id)).filter(Boolean):scope==="due"?[...due,...items.filter(x=>x.id===pinned&&!v2Due(x))]:items;
- const shown=active?list:list.filter(x=>(!origin||origin===x.source)&&(!reason||(x.reason||"?")===reason)&&(!filter.trim()||(x.topic+" "+x.q.prompt).includes(filter.trim())));
+ const shown=active?list.slice():list.filter(x=>(!origin||origin===x.source)&&(!reason||(x.reason||"?")===reason)&&(!filter.trim()||(x.topic+" "+x.q.prompt).includes(filter.trim())));
+ const tag=mlReturnTag(),pos=tag?shown.findIndex(x=>mlProblemTag(x)===tag):-1;if(pos>0){shown.unshift(...shown.splice(pos,1))}
  function start(){
   if(!due.length||!available||pack)return;
   const next={day:today,ids:due.slice(0,3).map(x=>x.id),counts:due.slice(0,3).map(x=>x.reviews||0),done:false};
@@ -1446,7 +1479,8 @@ function AQWrongBook(){
   if(!aqWrite(V2_PACK,next)){M("今日计划未保存。");return}P(next);M("今日订正已记录，计入计划估时 15 分钟。")
  }
  return hmJ("section",{className:"card article aq-panel v2",children:[
- hmH("h2",{children:"高中小测与课后练习错题本"}),
+ hmH("h2",{children:"课堂小测与课后练习错题本"}),
+ tag&&pos<0&&hmH("p",{children:"原题不在当前列表，请检查分组或筛选条件。"}),
  hmH("small",{children:"共 "+items.length+" 道 · 待订正或到期 "+due.length+" 道。复练答对后按 1、3、7、14、30 天间隔复习。提前重复答对不升级，答错回到今天。"}),
  active?hmJ("div",{className:"hm-feedback",children:[
  hmH("strong",{children:"今日订正 "+total+" / "+pack.ids.length+" · 计划估时 15 分钟"}),
@@ -1484,8 +1518,8 @@ function V2AfterQuiz({id,qs,answers}){
  return hmJ("div",{className:"hm-feedback",children:[
  hmH("strong",{children:"下一步建议"+(g.focus?" · "+(current.reason?"":"可能是")+g.focus:"")}),
  hmH("p",{children:g.why}),
- g.target&&j>=0&&id!==g.target.id&&hmLink(g.title+" · "+g.target.name,v2BackURL(j)),
- hmLink("标记错因与复练","#errors")
+ g.target&&j>=0&&id!==g.target.id&&hmLink(g.title+" · "+g.target.name,mlRemedyURL(j,current)),
+ hmLink("单独重测这道题",mlRetryURL(current)),  hmLink("标记错因与复练","#errors")
  ]})
 }
 
@@ -2184,14 +2218,15 @@ function MLPre({id,pre,s}){
  return result==="right"?"筛查通过":result==="wrong"?"筛查答错":result==="unknown"?"筛查选了不会":"未测试"
  }
  function panel(p){
- const k=p.id,l=HM_LESSONS[k]||MLMini[k],q=l?.questions[0],miss=cache[k]==="miss";
+ const k=p.id,l=HM_LESSONS[k]||MLMini[k],q=l?.questions[cache.alt===k&&l?.questions.length>1?1:0],miss=cache[k]==="miss";
  const exit=()=>save({open:"",read:false});
  return hmJ("div",{className:"hm-feedback",children:[hmH("h3",{children:p.name+" · "+status(p)}),
  cache.read&&l&&hmJ("div",{children:[hmH("p",{children:l.idea}),l.example&&hmH("p",{children:l.example}),l.pit&&hmH("p",{children:"易错点："+l.pit})]}),
  !q?hmH("p",{children:"暂无检查题，可暂缓。"}):cache[k]==="ok"?hmJ(i.Fragment,{children:[hmH("p",{children:"答对了！单题通过仅作参考。"}),mlExplain(q)]}):hmJ("div",{children:[hmH("p",{children:q.prompt}),hmH(AQInput,{q,value:input,onChange:I}),hmBtn("检查答案",()=>save({[k]:aqGrade(q,input)?"ok":"miss"}),!input.trim()||(q.kind==="number"&&aqNum(input)===null),true),miss&&hmH("p",{role:"status",children:"建议先补学，再重试。"+q.explanation}),miss&&mlExplain(q)]}),
- hmH("div",{className:"hm-actions",children:[chId(k)>=0&&hmLink('去互动课补学',v2BackURL(chId(k))),l&&!cache.read&&hmBtn("免费补学",()=>save({read:true,[k]:cache[k]||"read"})),hmBtn("返回当前课",exit),hmBtn("暂缓检查",()=>save({open:"",read:false,[k]:cache[k]||"later"}))]})]},k)
+ hmH("div",{className:"hm-actions",children:[miss&&l?.questions.length>1&&hmBtn("换一道先修题",()=>save({alt:cache.alt===k?"":k,[k]:"read",read:false})),chId(k)>=0&&hmLink('去互动课补学',v2BackURL(chId(k))),l&&!cache.read&&hmBtn("免费补学",()=>save({read:true,[k]:cache[k]||"read"})),hmBtn("返回当前课",exit),hmBtn("暂缓检查",()=>save({open:"",read:false,[k]:cache[k]||"later"}))]})]},k)
  }
- return hmJ("details",{className:"hm-panel",open:!!selected,children:[hmH("summary",{children:"先修检查 · "+pre.length+" 项（按需展开）"}),hmH("small",{children:"每项可用本课时间做一道免费检查。未测试不算答错，暂缓不影响继续学习。"}),...pre.map(p=>hmJ("div",{className:"hm-actions",children:[hmH("span",{children:p.name+" · "+status(p)}),hmBtn("检查这项",()=>save({open:p.id,read:false})),hmLink("目录","#knowledge/"+encodeURIComponent(p.id))]},p.id)),selected&&panel(selected),warn&&hmH("p",{role:"alert",children:warn})]})
+ const gap=mlTrace(id,s);
+ return hmJ("details",{className:"hm-panel",open:!!selected,children:[hmH("summary",{children:"先修检查 · "+pre.length+" 项（按需展开）"}),hmH("small",{children:"每项可用本课时间做一道免费检查。未测试不算答错，暂缓不影响继续学习。"}),gap&&hmJ("div",{className:"hm-feedback",children:[hmH("p",{children:"建议核对 "+gap.chain.map(k=>Go.get(k).name).join(" → ")+"。末项"+gap.signal+"，可先试一道。"}),hmLink("补学 · "+Go.get(gap.id).name,v2BackURL(chId(gap.id)))]}),...pre.map(p=>hmJ("div",{className:"hm-actions",children:[hmH("span",{children:p.name+" · "+status(p)}),hmBtn("检查这项",()=>save({open:p.id,read:false})),hmLink("目录","#knowledge/"+encodeURIComponent(p.id))]},p.id)),selected&&panel(selected),warn&&hmH("p",{role:"alert",children:warn})]})
 }
 function MLDemo({n}){
  const [x,X]=$.useState(1),func=n<=20,vec=n>=29&&n<=32;
@@ -3068,7 +3103,7 @@ const uiStage=n=>n.stage.startsWith("小学")?"primary":n.stage.startsWith("初"
 const uiClassURL=j=>"#chapter/"+(j+1)+"/free";
 function MLClasses({stage}){
  const [q,Q]=$.useState(""),s=hmLoad(),picked=uiStages.some(([a])=>a===stage)?stage:"senior",term=sfClean(q);
- const byBook=new Map(),found=[],all=CHLessons.map(({id},j)=>({n:Go.get(id),j,id}));
+ const byBook=new Map(),found=[],all=CHLessons.map(({id},j)=>({n:Go.get(id),j,id}));all.sort((a,b)=>Sc.bundle.nodes.indexOf(a.n)-Sc.bundle.nodes.indexOf(b.n));
  const results=term?sfMatches(term):[],hits=new Set(results.map(n=>n.id));for(const [a,b] of Object.entries(mlFound?.aliases||{}))if(hits.has(a))hits.add(b);
  for(const row of all){
   const {n,id}=row;
@@ -3353,7 +3388,7 @@ function CHRoom({index}){
  body.push(head(correct+" / 4 正确"),p(d.passed?(d.routeDate?"本课已完成，已记入路线。小测通过后仍需复习。":"本课已完成，原路线记录保持不变。"):"请对照解析找出原因。错题可在错题本复练。"));
  if(!d.passed)body.push(hmH(V2AfterQuiz,{id,qs,answers}));if(!d.passed||official)body.push(hmBtn("重新独立作答",()=>save({draftRound:(d.draftRound||0)+1,graded:false,answers:{},passed:false}),blocked,true));
  body.push(hmLink("换题巩固 · 自适应练习","#drill/"+id));
- if(d.passed){const follow=hmQueue(s,plan)[0];body.push(row([d.routeDate&&follow&&hmLink("下一项 · "+follow.name,"#high-lesson/"+follow.id,true),!d.routeDate&&(index<4||index>=5&&index<CHLessons.length-1&&index!==117)&&!blocked&&hmLink("下一课 · "+Go.get(CHLessons[index+1].id).name,free?uiClassURL(index+1):"#chapter/"+(index+2),true),hmLink("查看学情","#report")]))}
+ if(d.passed){const follow=hmQueue(s,plan)[0],nextNode=c.foundation&&Sc.bundle.nodes.slice(Sc.bundle.nodes.indexOf(n)+1).find(x=>x.stage===n.stage&&mlCanonical(x.id)===x.id&&chId(x.id)>=0);if(nextNode)body.push(hmLink("下一课 · "+nextNode.name,uiClassURL(chId(nextNode.id)),true));body.push(row([d.routeDate&&follow&&hmLink("下一项 · "+follow.name,"#high-lesson/"+follow.id,true),!c.foundation&&!d.routeDate&&(index<4||index>=5&&index<CHLessons.length-1&&index!==117)&&!blocked&&hmLink("下一课 · "+Go.get(CHLessons[index+1].id).name,free?uiClassURL(index+1):"#chapter/"+(index+2),true),hmLink("查看学情","#report")]))}
  }
  }
  const needsReview=official&&(d.passed||hmDue(rec)&&["ai","pass"].includes(rec?.status)&&d.reviewFor!==rec.date);
