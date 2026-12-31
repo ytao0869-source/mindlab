@@ -2,7 +2,7 @@
 
 基线 [66f685e](https://github.com/ytao0869-source/mindlab/tree/66f685e) 的 219 个能力节点和 444 条直接先修边，逐 ID 检查无断链、无环。按能进入课堂、做例题、操作实验并交独立卷的标准计数。目录中的 course_status、review_status 与课堂代码分离，短讲、筛查题、外链、实验室和 AI 缓存均不单算一课。
 
-现有 163 个独立课堂（652 道独立题），2 个映射，覆盖 165/219。当前目录缺 54 个，小学 19、初中 35，其中 16 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
+现有 169 个独立课堂（676 道独立题），2 个映射，覆盖 171/219。当前目录缺 48 个，小学 14、初中 34，其中 14 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
 
 ## 判定与局限
 
@@ -34,15 +34,15 @@ math.p.order | 数与运算 · 按优先级和括号完成混合运算 | [有课
 math.p.laws | 数与运算 · 用交换结合分配律简化计算 | [有课 124](https://ytao0869-source.github.io/mindlab/#chapter/124/free) | p.order | 待核
 math.p.factor | 数与运算 · 列举因数和倍数并辨别质数合数 | [有课 125](https://ytao0869-source.github.io/mindlab/#chapter/125/free) | p.divide | 待核
 math.p.gcd | 数与运算 · 求最大公因数和最小公倍数 | [有课 126](https://ytao0869-source.github.io/mindlab/#chapter/126/free) | p.factor | 待核
-math.p.decimal | 数与运算 · 用位值理解小数并比较与四舍五入 | 缺课 | p.place | 待核
-math.p.decimalcalc | 数与运算 · 按规则计算小数并估算检验 | 缺课 | p.decimal、p.order | 义教25·第三学段
+math.p.decimal | 数与运算 · 用位值理解小数并比较与四舍五入 | [有课 164](https://ytao0869-source.github.io/mindlab/#chapter/164/free) | p.place | 待核
+math.p.decimalcalc | 数与运算 · 按规则计算小数并估算检验 | [有课 165](https://ytao0869-source.github.io/mindlab/#chapter/165/free) | p.decimal、p.order | 义教25·第三学段
 math.p.fraction | 数与运算 · 用等分解释分数并区分分子分母 | [有课 127](https://ytao0869-source.github.io/mindlab/#chapter/127/free) | p.divide | 待核
 math.p.fracequiv | 数与运算 · 约分通分并判断等值分数 | [有课 128](https://ytao0869-source.github.io/mindlab/#chapter/128/free) | p.fraction、p.gcd | 待核
 math.p.fracadd | 数与运算 · 通分并完成异分母分数加减 | [有课 6](https://ytao0869-source.github.io/mindlab/#chapter/6/free) | p.fracequiv、p.addsub | 义教25·第三学段
 math.p.fracmul | 数与运算 · 用倒数和分数乘法完成乘除运算 | [有课 129](https://ytao0869-source.github.io/mindlab/#chapter/129/free) | p.fracequiv、p.multiply | 义教25·第三学段
-math.p.percent | 数与运算 · 在小数分数百分数之间转换 | ★ 缺课 | p.fracequiv、p.decimalcalc | 待核
-math.p.ratio | 数与运算 · 化简比并利用比例求未知量 | ★ 缺课 | p.fracmul、p.percent | 待核
-math.p.prop | 数与运算 · 根据数量变化识别比值或乘积是否恒定 | 缺课 | p.ratio | 待核
+math.p.percent | 数与运算 · 在小数分数百分数之间转换 | [有课 166](https://ytao0869-source.github.io/mindlab/#chapter/166/free) | p.fracequiv、p.decimalcalc | 待核
+math.p.ratio | 数与运算 · 化简比并利用比例求未知量 | [有课 167](https://ytao0869-source.github.io/mindlab/#chapter/167/free) | p.fracmul、p.percent | 待核
+math.p.prop | 数与运算 · 根据数量变化识别比值或乘积是否恒定 | [有课 168](https://ytao0869-source.github.io/mindlab/#chapter/168/free) | p.ratio | 待核
 math.p.unit | 数量关系 · 转换长度面积体积时间常见单位 | 缺课 | p.place | 待核
 math.p.word | 数量关系 · 画线段图建立总量单价速度等数量关系 | 缺课 | p.order、p.unit | 待核
 math.p.symbol | 数量关系 · 用字母表达数量关系和运算规律 | 缺课 | p.laws、p.word | 待核
@@ -68,7 +68,7 @@ math.j.abs | 有理数 · 在数轴上定位并比较相反数绝对值 | [有�
 math.j.ratadd | 有理数 · 按符号和绝对值完成加减 | [有课 7](https://ytao0869-source.github.io/mindlab/#chapter/7/free) | j.abs、p.fracadd | 义教25·第四学段
 math.j.ratmul | 有理数 · 依据符号法则进行乘除 | [有课 132](https://ytao0869-source.github.io/mindlab/#chapter/132/free) | j.ratadd、p.fracmul | 义教25·第四学段
 math.j.power | 有理数 · 理解底数指数并区分负数乘方括号 | [有课 8](https://ytao0869-source.github.io/mindlab/#chapter/8/free) | j.ratmul、p.order | 义教25·第四学段
-math.j.sci | 有理数 · 用科学记数法表示数量级 | 缺课 | j.power、p.decimal | 待核
+math.j.sci | 有理数 · 用科学记数法表示数量级 | [有课 169](https://ytao0869-source.github.io/mindlab/#chapter/169/free) | j.power、p.decimal | 待核
 math.j.expr | 整式 · 用代数式表达关系并代入求值 | [有课 136](https://ytao0869-source.github.io/mindlab/#chapter/136/free) | p.symbol、j.ratadd | 待核
 math.j.term | 整式 · 区分系数次数同类项并合并同类项 | [有课 137](https://ytao0869-source.github.io/mindlab/#chapter/137/free) | j.expr、j.power | 义教25·第四学段
 math.j.bracket | 整式 · 去括号并合并同类项 | [有课 9](https://ytao0869-source.github.io/mindlab/#chapter/9/free) | j.term、j.ratadd | 待核
