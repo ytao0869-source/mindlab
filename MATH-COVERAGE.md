@@ -2,7 +2,7 @@
 
 基线 [66f685e](https://github.com/ytao0869-source/mindlab/tree/66f685e) 的 219 个能力节点和 444 条直接先修边，逐 ID 检查无断链、无环。按能进入课堂、做例题、操作实验并交独立卷的标准计数。目录中的 course_status、review_status 与课堂代码分离，短讲、筛查题、外链、实验室和 AI 缓存均不单算一课。
 
-现有 189 个独立课堂（756 道独立题），2 个映射，覆盖 191/219。当前目录缺 28 个，小学 4、初中 24，其中 10 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
+现有 197 个独立课堂（788 道独立题），2 个映射，覆盖 199/219。当前目录缺 20 个，小学 4、初中 16，其中 9 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
 
 ## 判定与局限
 
@@ -123,14 +123,14 @@ math.j.congprop | 三角形 · 从全等推导对应边角相等 | [有课 187](
 math.j.isosceles | 三角形 · 使用等腰三角形性质和判定推理 | [有课 188](https://ytao0869-source.github.io/mindlab/#chapter/188/free) | j.congprop | 待核
 math.j.pyth | 三角形 · 辨认直角三角斜边并用勾股定理 | [有课 19](https://ytao0869-source.github.io/mindlab/#chapter/19/free) | j.triangle、j.root | 待核
 math.j.pythrev | 三角形 · 由三边平方关系判定是否直角三角形 | [有课 189](https://ytao0869-source.github.io/mindlab/#chapter/189/free) | j.pyth、j.proof | 待核
-math.j.sym | 图形的变化 · 依照中垂线性质证明距离相等 | 缺课 | p.motion、j.congruent | 待核
-math.j.rotate | 图形的变化 · 借助旋转角与对应点关系求边角 | 缺课 | j.congprop、p.motion | 待核
-math.j.simscale | 图形的变化 · 根据等角及边成比例辨别相似图形 | 缺课 | p.ratio、j.triangle | 待核
-math.j.simprove | 图形的变化 · 用角相等或边比例证明相似 | ★ 缺课 | j.simscale、j.proof | 待核
-math.j.simarea | 图形的变化 · 根据相似比计算面积比与测量量 | 缺课 | j.simprove、p.area | 待核
-math.j.polygon | 四边形 · 通过分三角形推导运用内外角和 | 缺课 | j.triangle | 待核
-math.j.para | 四边形 · 运用性质和判定证明或求量 | 缺课 | j.polygon、j.congruent | 待核
-math.j.specialquad | 四边形 · 辨认特殊四边形条件并用对角线性质 | 缺课 | j.para | 待核
+math.j.sym | 图形的变化 · 依照中垂线性质证明距离相等 | [有课 190](https://ytao0869-source.github.io/mindlab/#chapter/190/free) | p.motion、j.congruent | 待核
+math.j.rotate | 图形的变化 · 借助旋转角与对应点关系求边角 | [有课 191](https://ytao0869-source.github.io/mindlab/#chapter/191/free) | j.congprop、p.motion | 待核
+math.j.simscale | 图形的变化 · 根据等角及边成比例辨别相似图形 | [有课 192](https://ytao0869-source.github.io/mindlab/#chapter/192/free) | p.ratio、j.triangle | 待核
+math.j.simprove | 图形的变化 · 用角相等或边比例证明相似 | [有课 193](https://ytao0869-source.github.io/mindlab/#chapter/193/free) | j.simscale、j.proof | 待核
+math.j.simarea | 图形的变化 · 根据相似比计算面积比与测量量 | [有课 194](https://ytao0869-source.github.io/mindlab/#chapter/194/free) | j.simprove、p.area | 待核
+math.j.polygon | 四边形 · 通过分三角形推导运用内外角和 | [有课 195](https://ytao0869-source.github.io/mindlab/#chapter/195/free) | j.triangle | 待核
+math.j.para | 四边形 · 运用性质和判定证明或求量 | [有课 196](https://ytao0869-source.github.io/mindlab/#chapter/196/free) | j.polygon、j.congruent | 待核
+math.j.specialquad | 四边形 · 辨认特殊四边形条件并用对角线性质 | [有课 197](https://ytao0869-source.github.io/mindlab/#chapter/197/free) | j.para | 待核
 math.j.circle | 圆 · 辨别圆心角弧弦与相关对称性质 | ★ 缺课 | p.circle、j.congprop | 待核
 math.j.inscribed | 圆 · 同弧圆周角及直径所对角求量 | 缺课 | j.circle、j.triangle | 待核
 math.j.tangent | 圆 · 利用半径垂直切线的性质与判定 | 缺课 | j.circle、j.pythrev | 待核
