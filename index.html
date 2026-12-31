@@ -339,7 +339,7 @@ main .ui-screen .head{margin:0}
     <div id="root"></div>
 
   <script src="./math-solutions.js?v=472-208"></script>
-  <script src="./math-foundations.js?v=267-1"></script>
+  <script src="./math-foundations.js?v=277-1"></script>
   <script type="module">(function(){const d=document.createElement("link").relList;if(d&&d.supports&&d.supports("modulepreload"))return;for(const _ of document.querySelectorAll('link[rel="modulepreload"]'))p(_);new MutationObserver(_=>{for(const y of _)if(y.type==="childList")for(const j of y.addedNodes)j.tagName==="LINK"&&j.rel==="modulepreload"&&p(j)}).observe(document,{childList:!0,subtree:!0});function u(_){const y={};return _.integrity&&(y.integrity=_.integrity),_.referrerPolicy&&(y.referrerPolicy=_.referrerPolicy),_.crossOrigin==="use-credentials"?y.credentials="include":_.crossOrigin==="anonymous"?y.credentials="omit":y.credentials="same-origin",y}function p(_){if(_.ep)return;_.ep=!0;const y=u(_);fetch(_.href,y)}})();var Qs={exports:{}},Nr={},Ks={exports:{}},J={};/**
  * @license React
  * react.production.min.js
@@ -3097,7 +3097,7 @@ CHLessons.push(...MLWorkshop.map(mlCourse));
 const mlFound=window.MLFound,mlCanonical=id=>mlFound?.aliases[id]||id;
 for(const row of mlFound?.extended||mlFound?.rows||[]){
  const [id,scene,idea,example,pit,examples,lab,quiz,variant]=row;
- if(!Go.has(id))continue; const questions=[0,7].map(k=>hmQ(...variant(k))); const nExtra=Go.get(id)?.course_status==="built_in"?Go.get(id):null;
+ if(!Go.has(id))continue; const questions=[0,7].map(k=>hmQ(...variant(k))); const nExtra=Go.get(id);
  HM_LESSONS[id]={idea,example,pit,questions};
  CHLessons.push({...mlCourse([id,scene,nExtra?.ability_point||idea,examples,lab,quiz.map(([p,a,...why])=>[p,a,why.join("")])]),foundation:true,variant})
 }
