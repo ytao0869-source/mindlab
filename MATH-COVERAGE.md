@@ -2,7 +2,7 @@
 
 基线 [66f685e](https://github.com/ytao0869-source/mindlab/tree/66f685e) 的 219 个能力节点和 444 条直接先修边，逐 ID 检查无断链、无环。按能进入课堂、做例题、操作实验并交独立卷的标准计数。目录中的 course_status、review_status 与课堂代码分离，短讲、筛查题、外链、实验室和 AI 缓存均不单算一课。
 
-现有 181 个独立课堂（724 道独立题），2 个映射，覆盖 183/219。当前目录缺 36 个，小学 4、初中 32，其中 12 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
+现有 189 个独立课堂（756 道独立题），2 个映射，覆盖 191/219。当前目录缺 28 个，小学 4、初中 24，其中 10 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
 
 ## 判定与局限
 
@@ -114,15 +114,15 @@ math.j.quadgraph | 二次函数 · 由顶点式确定开口顶点对称轴 | [�
 math.j.quadzero | 二次函数 · 结合二次方程判断交点个数 | [有课 161](https://ytao0869-source.github.io/mindlab/#chapter/161/free) | j.quadgraph、j.formula | 待核
 math.j.quadfit | 二次函数 · 根据三个独立条件选择形式求参数 | [有课 162](https://ytao0869-source.github.io/mindlab/#chapter/162/free) | j.quadgraph、j.vieta | 待核
 math.j.quadopt | 二次函数 · 在规定范围求最值 | [有课 163](https://ytao0869-source.github.io/mindlab/#chapter/163/free) | j.quadfit、j.domain | 待核
-math.j.segment | 几何基础 · 辨别直线射线线段并计算角的和差 | 缺课 | p.angle、p.perim | 待核
-math.j.parallel | 几何基础 · 运用对顶角邻补角及平行线性质求角 | ★ 缺课 | j.segment | 待核
-math.j.proof | 几何基础 · 区分已知与结论并写清依据及逻辑链 | ★ 缺课 | j.parallel | 待核
-math.j.triangle | 三角形 · 使用三边关系内角和外角关系求量 | 缺课 | j.parallel、p.perim | 待核
-math.j.congruent | 三角形 · 按对应顶点选择全等判定并证明 | 缺课 | j.triangle、j.proof | 待核
-math.j.congprop | 三角形 · 从全等推导对应边角相等 | 缺课 | j.congruent | 待核
-math.j.isosceles | 三角形 · 使用等腰三角形性质和判定推理 | 缺课 | j.congprop | 待核
+math.j.segment | 几何基础 · 辨别直线射线线段并计算角的和差 | [有课 182](https://ytao0869-source.github.io/mindlab/#chapter/182/free) | p.angle、p.perim | 待核
+math.j.parallel | 几何基础 · 运用对顶角邻补角及平行线性质求角 | [有课 183](https://ytao0869-source.github.io/mindlab/#chapter/183/free) | j.segment | 待核
+math.j.proof | 几何基础 · 区分已知与结论并写清依据及逻辑链 | [有课 184](https://ytao0869-source.github.io/mindlab/#chapter/184/free) | j.parallel | 待核
+math.j.triangle | 三角形 · 使用三边关系内角和外角关系求量 | [有课 185](https://ytao0869-source.github.io/mindlab/#chapter/185/free) | j.parallel、p.perim | 待核
+math.j.congruent | 三角形 · 按对应顶点选择全等判定并证明 | [有课 186](https://ytao0869-source.github.io/mindlab/#chapter/186/free) | j.triangle、j.proof | 待核
+math.j.congprop | 三角形 · 从全等推导对应边角相等 | [有课 187](https://ytao0869-source.github.io/mindlab/#chapter/187/free) | j.congruent | 待核
+math.j.isosceles | 三角形 · 使用等腰三角形性质和判定推理 | [有课 188](https://ytao0869-source.github.io/mindlab/#chapter/188/free) | j.congprop | 待核
 math.j.pyth | 三角形 · 辨认直角三角斜边并用勾股定理 | [有课 19](https://ytao0869-source.github.io/mindlab/#chapter/19/free) | j.triangle、j.root | 待核
-math.j.pythrev | 三角形 · 由三边平方关系判定是否直角三角形 | 缺课 | j.pyth、j.proof | 待核
+math.j.pythrev | 三角形 · 由三边平方关系判定是否直角三角形 | [有课 189](https://ytao0869-source.github.io/mindlab/#chapter/189/free) | j.pyth、j.proof | 待核
 math.j.sym | 图形的变化 · 依照中垂线性质证明距离相等 | 缺课 | p.motion、j.congruent | 待核
 math.j.rotate | 图形的变化 · 借助旋转角与对应点关系求边角 | 缺课 | j.congprop、p.motion | 待核
 math.j.simscale | 图形的变化 · 根据等角及边成比例辨别相似图形 | 缺课 | p.ratio、j.triangle | 待核
