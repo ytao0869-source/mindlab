@@ -2,7 +2,7 @@
 
 基线 [66f685e](https://github.com/ytao0869-source/mindlab/tree/66f685e) 的 219 个能力节点和 444 条直接先修边，逐 ID 检查无断链、无环。按能进入课堂、做例题、操作实验并交独立卷的标准计数。目录中的 course_status、review_status 与课堂代码分离，短讲、筛查题、外链、实验室和 AI 缓存均不单算一课。
 
-现有 204 个独立课堂（816 道独立题），2 个映射，覆盖 206/219。当前目录缺 13 个，小学 4、初中 9，其中 6 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
+现有 210 个独立课堂（840 道独立题），2 个映射，覆盖 212/219。当前目录缺 7 个，小学 0、初中 7，其中 4 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
 
 ## 判定与局限
 
@@ -54,10 +54,10 @@ math.p.circle | 图形与几何 · 辨别直径半径并计算简单圆周长和
 math.p.volume | 图形与几何 · 计算长方体正方体圆柱的表面积和体积 | [有课 180](https://ytao0869-source.github.io/mindlab/#chapter/180/free) | p.area、p.circle | 待核
 math.p.motion | 图形与几何 · 识别轴对称平移旋转及其不变量 | [有课 181](https://ytao0869-source.github.io/mindlab/#chapter/181/free) | p.angle、p.perim | 待核
 math.p.coord | 图形与几何 · 用有序数对在网格上定位 | [有课 147](https://ytao0869-source.github.io/mindlab/#chapter/147/free) | p.place、p.motion | 待核
-math.p.collect | 统计与概率 · 分类并将数据填写到统计表 | 缺课 | p.place | 待核
-math.p.chart | 统计与概率 · 由条形折线扇形图提取并比较数据 | 缺课 | p.collect、p.percent | 待核
-math.p.avg | 统计与概率 · 计算平均值并解释代表水平 | 缺课 | p.collect、p.divide | 待核
-math.p.chance | 统计与概率 · 比较事件可能性并记录重复试验 | 缺课 | p.collect、p.fraction | 待核
+math.p.collect | 统计与概率 · 分类并将数据填写到统计表 | [有课 205](https://ytao0869-source.github.io/mindlab/#chapter/205/free) | p.place | 待核
+math.p.chart | 统计与概率 · 由条形折线扇形图提取并比较数据 | [有课 206](https://ytao0869-source.github.io/mindlab/#chapter/206/free) | p.collect、p.percent | 待核
+math.p.avg | 统计与概率 · 计算平均值并解释代表水平 | [有课 207](https://ytao0869-source.github.io/mindlab/#chapter/207/free) | p.collect、p.divide | 待核
+math.p.chance | 统计与概率 · 比较事件可能性并记录重复试验 | [有课 208](https://ytao0869-source.github.io/mindlab/#chapter/208/free) | p.collect、p.fraction | 待核
 
 ### 初中
 
@@ -138,8 +138,8 @@ math.j.arcsector | 圆 · 由圆心角计算弧长扇形面积 | [有课 201](ht
 math.j.trigratio | 锐角三角函数 · 按所选锐角辨认对邻斜边并求比值 | [有课 202](https://ytao0869-source.github.io/mindlab/#chapter/202/free) | j.pyth、p.ratio | 待核
 math.j.specialangle | 锐角三角函数 · 由特殊直角三角形推得三角比并计算 | [有课 203](https://ytao0869-source.github.io/mindlab/#chapter/203/free) | j.trigratio、j.radcalc | 待核
 math.j.solve_rt | 锐角三角函数 · 根据边角条件求未知量并应用测量 | [有课 204](https://ytao0869-source.github.io/mindlab/#chapter/204/free) | j.specialangle、j.simarea | 待核
-math.j.sample | 数据收集与描述 · 辨别调查方式并选择合理样本 | ★ 缺课 | p.collect | 待核
-math.j.freq | 数据收集与描述 · 对数据分组并计算频数频率 | ★ 缺课 | j.sample、p.percent | 人教24·章级
+math.j.sample | 数据收集与描述 · 辨别调查方式并选择合理样本 | [有课 209](https://ytao0869-source.github.io/mindlab/#chapter/209/free) | p.collect | 待核
+math.j.freq | 数据收集与描述 · 对数据分组并计算频数频率 | [有课 210](https://ytao0869-source.github.io/mindlab/#chapter/210/free) | j.sample、p.percent | 人教24·章级
 math.j.statgraph | 数据收集与描述 · 选择适合数据类型的图表并解读 | ★ 缺课 | j.freq、p.chart | 待核
 math.j.center | 数据收集与描述 · 按数据结构计算并选择代表量 | 缺课 | p.avg、j.freq | 待核
 math.j.var | 数据收集与描述 · 计算方差并比较两组数据稳定程度 | ★ 缺课 | j.center、j.power | 待核
