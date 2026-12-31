@@ -339,7 +339,7 @@ main .ui-screen .head{margin:0}
     <div id="root"></div>
 
   <script src="./math-solutions.js?v=472-208"></script>
-  <script src="./math-foundations.js?v=225-1"></script>
+  <script src="./math-foundations.js?v=231-1"></script>
   <script type="module">(function(){const d=document.createElement("link").relList;if(d&&d.supports&&d.supports("modulepreload"))return;for(const _ of document.querySelectorAll('link[rel="modulepreload"]'))p(_);new MutationObserver(_=>{for(const y of _)if(y.type==="childList")for(const j of y.addedNodes)j.tagName==="LINK"&&j.rel==="modulepreload"&&p(j)}).observe(document,{childList:!0,subtree:!0});function u(_){const y={};return _.integrity&&(y.integrity=_.integrity),_.referrerPolicy&&(y.referrerPolicy=_.referrerPolicy),_.crossOrigin==="use-credentials"?y.credentials="include":_.crossOrigin==="anonymous"?y.credentials="omit":y.credentials="same-origin",y}function p(_){if(_.ep)return;_.ep=!0;const y=u(_);fetch(_.href,y)}})();var Qs={exports:{}},Nr={},Ks={exports:{}},J={};/**
  * @license React
  * react.production.min.js
@@ -1583,7 +1583,7 @@ function hmDate(now=new Date()){return [now.getFullYear(),String(now.getMonth()+
 function hmDue(rec,date=hmDate()){if(!rec?.date||rec.status==="learning")return false;const d=new Date(rec.date+"T12:00:00");d.setDate(d.getDate()+(rec.status==="defer"?1:[3,7,14,30][Math.min(3,rec.reviews||0)]));return hmDate(d)<=date}
 function hmScreenItems(bank){return HM_SCREEN.map(id=>[...bank,...HM_EXTRA].find(q=>q.id===id)).filter(Boolean).map(q=>({id:q.id,node:q.node,name:q.name,...(q.options?hmC(q.prompt,q.options,Number(q.answer.slice(1)),q.solution):hmQ(q.prompt,q.answer,q.solution))}))}
 function hmPlan(s,nodes,items){const map=new Map(nodes.map(n=>[n.id,n])),out=[],seen=new Set(),active=new Set(),miss=new Set(items.filter(q=>s.screen.answers[q.id]?.status!=="right").map(q=>q.node));const visit=(id,scope)=>{const n=map.get(id);if(!n||seen.has(id)||active.has(id))return;active.add(id);for(const dep of n.prerequisites||[])if(scope(dep))visit(dep,scope);active.delete(id);seen.add(id);out.push({id,name:n.name,chapter:n.chapter,stage:n.stage,minutes:15})};
-for(const id of miss)visit(id,x=>miss.has(x));const high=id=>["高中必修","高中选择性必修","初高中衔接","高考综合"].includes(map.get(id)?.stage);for(const n of nodes)if(n.stage==="高中必修"||n.stage==="高中选择性必修"||n.stage==="高考综合")visit(n.id,high);
+for(const id of miss)visit(id,x=>miss.has(x));const high=id=>["高中必修","高中选择性必修","初高中衔接","高考综合"].includes(map.get(id)?.stage);const sequence=nodes.filter(n=>!n.after);for(const n of nodes.filter(n=>n.after)){let j=sequence.findIndex(t=>t.id===n.after);sequence.splice(j<0?sequence.length:j+1,0,n)}for(const n of sequence)if(n.stage==="高中必修"||n.stage==="高中选择性必修"||n.stage==="高考综合")visit(n.id,high);
 for(const n of nodes)if(n.stage==="初高中衔接")visit(n.id,high);return out}
 function hmComplete(rec){return ["pass","ai","defer"].includes(rec?.status)}
 function hmQueue(s,plan,date=hmDate()){
@@ -3092,9 +3092,9 @@ CHLessons.push(...MLWorkshop.map(mlCourse));
 const mlFound=window.MLFound,mlCanonical=id=>mlFound?.aliases[id]||id;
 for(const row of mlFound?.extended||mlFound?.rows||[]){
  const [id,scene,idea,example,pit,examples,lab,quiz,variant]=row;
- if(!Go.has(id))continue; const questions=[0,7].map(k=>hmQ(...variant(k)));
+ if(!Go.has(id))continue; const questions=[0,7].map(k=>hmQ(...variant(k))); const nExtra=Go.get(id)?.course_status==="built_in"?Go.get(id):null;
  HM_LESSONS[id]={idea,example,pit,questions};
- CHLessons.push({...mlCourse([id,scene,idea,examples,lab,quiz.map(([p,a,...why])=>[p,a,why.join("")])]),foundation:true,variant})
+ CHLessons.push({...mlCourse([id,scene,nExtra?.ability_point||idea,examples,lab,quiz.map(([p,a,...why])=>[p,a,why.join("")])]),foundation:true,variant})
 }
 for(const [alias,id] of Object.entries(mlFound?.aliases||{}))HM_LESSONS[alias]=HM_LESSONS[id];
 
