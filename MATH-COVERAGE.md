@@ -2,7 +2,7 @@
 
 基线 [66f685e](https://github.com/ytao0869-source/mindlab/tree/66f685e) 的 219 个能力节点和 444 条直接先修边，逐 ID 检查无断链、无环。按能进入课堂、做例题、操作实验并交独立卷的标准计数。目录中的 course_status、review_status 与课堂代码分离，短讲、筛查题、外链、实验室和 AI 缓存均不单算一课。
 
-现有 122 个独立课堂（488 道独立题），2 个映射，覆盖 124/219。当前目录缺 95 个，小学 27、初中 68，其中 34 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
+现有 129 个独立课堂（516 道独立题），2 个映射，覆盖 131/219。当前目录缺 88 个，小学 20、初中 68，其中 34 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
 
 ## 判定与局限
 
@@ -30,16 +30,16 @@ math.p.place | 数与运算 · 按数位读写自然数并比较大小 | [有课
 math.p.addsub | 数与运算 · 用进位与退位处理整数加减 | [有课 120](https://ytao0869-source.github.io/mindlab/#chapter/120/free) | p.place | 义教25·第一学段
 math.p.multiply | 数与运算 · 用乘法表达相同加数的和 | [有课 121](https://ytao0869-source.github.io/mindlab/#chapter/121/free) | p.addsub | 义教25·第一学段
 math.p.divide | 数与运算 · 区分平均分与按组分并求商 | [有课 122](https://ytao0869-source.github.io/mindlab/#chapter/122/free) | p.multiply | 义教25·第一学段
-math.p.order | 数与运算 · 按优先级和括号完成混合运算 | 缺课 | p.addsub、p.divide | 待核
-math.p.laws | 数与运算 · 用交换结合分配律简化计算 | 缺课 | p.order | 待核
-math.p.factor | 数与运算 · 列举因数和倍数并辨别质数合数 | 缺课 | p.divide | 待核
-math.p.gcd | 数与运算 · 求最大公因数和最小公倍数 | 缺课 | p.factor | 待核
+math.p.order | 数与运算 · 按优先级和括号完成混合运算 | [有课 123](https://ytao0869-source.github.io/mindlab/#chapter/123/free) | p.addsub、p.divide | 待核
+math.p.laws | 数与运算 · 用交换结合分配律简化计算 | [有课 124](https://ytao0869-source.github.io/mindlab/#chapter/124/free) | p.order | 待核
+math.p.factor | 数与运算 · 列举因数和倍数并辨别质数合数 | [有课 125](https://ytao0869-source.github.io/mindlab/#chapter/125/free) | p.divide | 待核
+math.p.gcd | 数与运算 · 求最大公因数和最小公倍数 | [有课 126](https://ytao0869-source.github.io/mindlab/#chapter/126/free) | p.factor | 待核
 math.p.decimal | 数与运算 · 用位值理解小数并比较与四舍五入 | 缺课 | p.place | 待核
 math.p.decimalcalc | 数与运算 · 按规则计算小数并估算检验 | 缺课 | p.decimal、p.order | 义教25·第三学段
-math.p.fraction | 数与运算 · 用等分解释分数并区分分子分母 | 缺课 | p.divide | 待核
-math.p.fracequiv | 数与运算 · 约分通分并判断等值分数 | 缺课 | p.fraction、p.gcd | 待核
+math.p.fraction | 数与运算 · 用等分解释分数并区分分子分母 | [有课 127](https://ytao0869-source.github.io/mindlab/#chapter/127/free) | p.divide | 待核
+math.p.fracequiv | 数与运算 · 约分通分并判断等值分数 | [有课 128](https://ytao0869-source.github.io/mindlab/#chapter/128/free) | p.fraction、p.gcd | 待核
 math.p.fracadd | 数与运算 · 通分并完成异分母分数加减 | [有课 6](https://ytao0869-source.github.io/mindlab/#chapter/6/free) | p.fracequiv、p.addsub | 义教25·第三学段
-math.p.fracmul | 数与运算 · 用倒数和分数乘法完成乘除运算 | 缺课 | p.fracequiv、p.multiply | 义教25·第三学段
+math.p.fracmul | 数与运算 · 用倒数和分数乘法完成乘除运算 | [有课 129](https://ytao0869-source.github.io/mindlab/#chapter/129/free) | p.fracequiv、p.multiply | 义教25·第三学段
 math.p.percent | 数与运算 · 在小数分数百分数之间转换 | ★ 缺课 | p.fracequiv、p.decimalcalc | 待核
 math.p.ratio | 数与运算 · 化简比并利用比例求未知量 | ★ 缺课 | p.fracmul、p.percent | 待核
 math.p.prop | 数与运算 · 根据数量变化识别比值或乘积是否恒定 | 缺课 | p.ratio | 待核
