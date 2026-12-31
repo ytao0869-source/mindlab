@@ -2,7 +2,7 @@
 
 基线 [66f685e](https://github.com/ytao0869-source/mindlab/tree/66f685e) 的 219 个能力节点和 444 条直接先修边，逐 ID 检查无断链、无环。按能进入课堂、做例题、操作实验并交独立卷的标准计数。目录中的 course_status、review_status 与课堂代码分离，短讲、筛查题、外链、实验室和 AI 缓存均不单算一课。
 
-现有 210 个独立课堂（840 道独立题），2 个映射，覆盖 212/219。当前目录缺 7 个，小学 0、初中 7，其中 4 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
+现有 217 个独立课堂（868 道独立题），2 个映射，覆盖 219/219。当前目录缺 0 个，小学 0、初中 0，其中 0 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
 
 ## 判定与局限
 
@@ -140,14 +140,14 @@ math.j.specialangle | 锐角三角函数 · 由特殊直角三角形推得三角
 math.j.solve_rt | 锐角三角函数 · 根据边角条件求未知量并应用测量 | [有课 204](https://ytao0869-source.github.io/mindlab/#chapter/204/free) | j.specialangle、j.simarea | 待核
 math.j.sample | 数据收集与描述 · 辨别调查方式并选择合理样本 | [有课 209](https://ytao0869-source.github.io/mindlab/#chapter/209/free) | p.collect | 待核
 math.j.freq | 数据收集与描述 · 对数据分组并计算频数频率 | [有课 210](https://ytao0869-source.github.io/mindlab/#chapter/210/free) | j.sample、p.percent | 人教24·章级
-math.j.statgraph | 数据收集与描述 · 选择适合数据类型的图表并解读 | ★ 缺课 | j.freq、p.chart | 待核
-math.j.center | 数据收集与描述 · 按数据结构计算并选择代表量 | 缺课 | p.avg、j.freq | 待核
-math.j.var | 数据收集与描述 · 计算方差并比较两组数据稳定程度 | ★ 缺课 | j.center、j.power | 待核
-math.j.quartile | 数据收集与描述 · 按所用规则定位四分位数并解释分布 | ★ 缺课 | j.center、j.statgraph | 义教25·第四学段
-math.j.event | 概率初步 · 区分必然不可能随机事件并理解概率范围 | 缺课 | p.chance | 待核
+math.j.statgraph | 数据收集与描述 · 选择适合数据类型的图表并解读 | [有课 211](https://ytao0869-source.github.io/mindlab/#chapter/211/free) | j.freq、p.chart | 待核
+math.j.center | 数据收集与描述 · 按数据结构计算并选择代表量 | [有课 212](https://ytao0869-source.github.io/mindlab/#chapter/212/free) | p.avg、j.freq | 待核
+math.j.var | 数据收集与描述 · 计算方差并比较两组数据稳定程度 | [有课 213](https://ytao0869-source.github.io/mindlab/#chapter/213/free) | j.center、j.power | 待核
+math.j.quartile | 数据收集与描述 · 按所用规则定位四分位数并解释分布 | [有课 214](https://ytao0869-source.github.io/mindlab/#chapter/214/free) | j.center、j.statgraph | 义教25·第四学段
+math.j.event | 概率初步 · 区分必然不可能随机事件并理解概率范围 | [有课 215](https://ytao0869-source.github.io/mindlab/#chapter/215/free) | p.chance | 待核
 math.j.listprob | 概率初步 · 列出等可能结果并算事件概率 | [有课 21](https://ytao0869-source.github.io/mindlab/#chapter/21/free) | j.event、p.fraction | 待核
-math.j.tree | 概率初步 · 用列表或树状图计算多步实验概率 | ★ 缺课 | j.listprob | 待核
-math.j.freqprob | 概率初步 · 用大量重复试验频率估计概率并解释误差 | 缺课 | j.freq、j.event | 待核
+math.j.tree | 概率初步 · 用列表或树状图计算多步实验概率 | [有课 216](https://ytao0869-source.github.io/mindlab/#chapter/216/free) | j.listprob | 待核
+math.j.freqprob | 概率初步 · 用大量重复试验频率估计概率并解释误差 | [有课 217](https://ytao0869-source.github.io/mindlab/#chapter/217/free) | j.freq、j.event | 待核
 
 ### 初高中衔接
 
