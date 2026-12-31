@@ -2,7 +2,7 @@
 
 基线 [66f685e](https://github.com/ytao0869-source/mindlab/tree/66f685e) 的 219 个能力节点和 444 条直接先修边，逐 ID 检查无断链、无环。按能进入课堂、做例题、操作实验并交独立卷的标准计数。目录中的 course_status、review_status 与课堂代码分离，短讲、筛查题、外链、实验室和 AI 缓存均不单算一课。
 
-现有 169 个独立课堂（676 道独立题），2 个映射，覆盖 171/219。当前目录缺 48 个，小学 14、初中 34，其中 14 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
+现有 175 个独立课堂（700 道独立题），2 个映射，覆盖 177/219。当前目录缺 42 个，小学 10、初中 32，其中 14 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
 
 ## 判定与局限
 
@@ -43,10 +43,10 @@ math.p.fracmul | 数与运算 · 用倒数和分数乘法完成乘除运算 | [�
 math.p.percent | 数与运算 · 在小数分数百分数之间转换 | [有课 166](https://ytao0869-source.github.io/mindlab/#chapter/166/free) | p.fracequiv、p.decimalcalc | 待核
 math.p.ratio | 数与运算 · 化简比并利用比例求未知量 | [有课 167](https://ytao0869-source.github.io/mindlab/#chapter/167/free) | p.fracmul、p.percent | 待核
 math.p.prop | 数与运算 · 根据数量变化识别比值或乘积是否恒定 | [有课 168](https://ytao0869-source.github.io/mindlab/#chapter/168/free) | p.ratio | 待核
-math.p.unit | 数量关系 · 转换长度面积体积时间常见单位 | 缺课 | p.place | 待核
-math.p.word | 数量关系 · 画线段图建立总量单价速度等数量关系 | 缺课 | p.order、p.unit | 待核
-math.p.symbol | 数量关系 · 用字母表达数量关系和运算规律 | 缺课 | p.laws、p.word | 待核
-math.p.eq | 数量关系 · 用等式性质求未知量并验算 | 缺课 | p.symbol、p.fracmul | 待核
+math.p.unit | 数量关系 · 转换长度面积体积时间常见单位 | [有课 170](https://ytao0869-source.github.io/mindlab/#chapter/170/free) | p.place | 待核
+math.p.word | 数量关系 · 画线段图建立总量单价速度等数量关系 | [有课 171](https://ytao0869-source.github.io/mindlab/#chapter/171/free) | p.order、p.unit | 待核
+math.p.symbol | 数量关系 · 用字母表达数量关系和运算规律 | [有课 172](https://ytao0869-source.github.io/mindlab/#chapter/172/free) | p.laws、p.word | 待核
+math.p.eq | 数量关系 · 用等式性质求未知量并验算 | [有课 173](https://ytao0869-source.github.io/mindlab/#chapter/173/free) | p.symbol、p.fracmul | 待核
 math.p.angle | 图形与几何 · 借助量角器辨别角并测量角度 | 缺课 | p.unit | 待核
 math.p.perim | 图形与几何 · 计算多边形周长并解释计量单位 | 缺课 | p.angle、p.addsub | 待核
 math.p.area | 图形与几何 · 借助割补推导矩形三角形平行四边形梯形面积 | 缺课 | p.perim、p.fracmul | 待核
@@ -76,12 +76,12 @@ math.j.explaw | 整式 · 用整式乘法与幂运算律计算 | [有课 138](ht
 math.j.ident | 整式 · 识别平方差与完全平方公式 | [有课 139](https://ytao0869-source.github.io/mindlab/#chapter/139/free) | j.explaw | 义教25·第四学段
 math.j.factor | 整式 · 选择提公因式与公式法分解多项式 | [有课 14](https://ytao0869-source.github.io/mindlab/#chapter/14/free) | j.ident | 待核
 math.j.lineq | 方程与不等式 · 去分母去括号移项合并求解 | [有课 10](https://ytao0869-source.github.io/mindlab/#chapter/10/free) | p.eq、j.bracket、j.ratmul | 待核
-math.j.eqmodel | 方程与不等式 · 从数量关系设未知数列方程并检验 | 缺课 | j.lineq、p.word | 待核
+math.j.eqmodel | 方程与不等式 · 从数量关系设未知数列方程并检验 | [有课 174](https://ytao0869-source.github.io/mindlab/#chapter/174/free) | j.lineq、p.word | 待核
 math.j.sys | 方程与不等式 · 建立方程组并用代入消元 | [有课 13](https://ytao0869-source.github.io/mindlab/#chapter/13/free) | j.lineq | 待核
 math.j.syselim | 方程与不等式 · 用加减消元求交集并复核两式 | [复用 math.j.sys 13](https://ytao0869-source.github.io/mindlab/#chapter/13/free) | j.sys、j.explaw | 待核
 math.j.ineq | 方程与不等式 · 依据性质求解并在数轴表示 | [有课 11](https://ytao0869-source.github.io/mindlab/#chapter/11/free) | j.lineq、j.abs | 待核
 math.j.ineqsys | 方程与不等式 · 用数轴交集求不等式组 | [有课 12](https://ytao0869-source.github.io/mindlab/#chapter/12/free) | j.ineq | 待核
-math.j.ineqmodel | 方程与不等式 · 把资源限制写成不等式并选择可行解 | 缺课 | j.ineqsys、j.eqmodel | 待核
+math.j.ineqmodel | 方程与不等式 · 把资源限制写成不等式并选择可行解 | [有课 175](https://ytao0869-source.github.io/mindlab/#chapter/175/free) | j.ineqsys、j.eqmodel | 待核
 math.j.root | 实数与二次根式 · 辨别平方根算术平方根与立方根 | [有课 133](https://ytao0869-source.github.io/mindlab/#chapter/133/free) | j.power、j.abs | 义教25·第四学段
 math.j.real | 实数与二次根式 · 识别有理数无理数并比较 | [有课 134](https://ytao0869-source.github.io/mindlab/#chapter/134/free) | j.root、j.abs | 义教25·第四学段
 math.j.rad | 实数与二次根式 · 辨认有意义的范围并化为最简根式 | [有课 135](https://ytao0869-source.github.io/mindlab/#chapter/135/free) | j.real、j.factor | 待核
