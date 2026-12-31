@@ -2,7 +2,7 @@
 
 基线 [66f685e](https://github.com/ytao0869-source/mindlab/tree/66f685e) 的 219 个能力节点和 444 条直接先修边，逐 ID 检查无断链、无环。按能进入课堂、做例题、操作实验并交独立卷的标准计数。目录中的 course_status、review_status 与课堂代码分离，短讲、筛查题、外链、实验室和 AI 缓存均不单算一课。
 
-现有 140 个独立课堂（560 道独立题），2 个映射，覆盖 142/219。当前目录缺 77 个，小学 20、初中 57，其中 29 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
+现有 146 个独立课堂（584 道独立题），2 个映射，覆盖 148/219。当前目录缺 71 个，小学 20、初中 51，其中 25 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
 
 ## 判定与局限
 
@@ -86,15 +86,15 @@ math.j.root | 实数与二次根式 · 辨别平方根算术平方根与立方�
 math.j.real | 实数与二次根式 · 识别有理数无理数并比较 | [有课 134](https://ytao0869-source.github.io/mindlab/#chapter/134/free) | j.root、j.abs | 义教25·第四学段
 math.j.rad | 实数与二次根式 · 辨认有意义的范围并化为最简根式 | [有课 135](https://ytao0869-source.github.io/mindlab/#chapter/135/free) | j.real、j.factor | 待核
 math.j.radcalc | 实数与二次根式 · 正确完成同类根式及乘除运算 | [有课 140](https://ytao0869-source.github.io/mindlab/#chapter/140/free) | j.rad、j.ident | 待核
-math.j.rationalexpr | 分式 · 求有意义的范围并约分通分 | 缺课 | j.factor、p.fracequiv | 待核
-math.j.rationalcalc | 分式 · 完成分式四则混合运算 | ★ 缺课 | j.rationalexpr、p.fracmul | 待核
+math.j.rationalexpr | 分式 · 求有意义的范围并约分通分 | [有课 141](https://ytao0869-source.github.io/mindlab/#chapter/141/free) | j.factor、p.fracequiv | 待核
+math.j.rationalcalc | 分式 · 完成分式四则混合运算 | [有课 142](https://ytao0869-source.github.io/mindlab/#chapter/142/free) | j.rationalexpr、p.fracmul | 待核
 math.j.rationaleq | 分式 · 去分母求解并验增根 | [有课 15](https://ytao0869-source.github.io/mindlab/#chapter/15/free) | j.rationalcalc、j.lineq | 待核
 math.j.quadeq | 一元二次方程 · 判断标准式并用开平方求根 | [有课 16](https://ytao0869-source.github.io/mindlab/#chapter/16/free) | j.root、j.lineq | 待核
 math.j.quadfactor | 一元二次方程 · 由两因式乘积为零解方程 | [复用 math.j.quadeq 16](https://ytao0869-source.github.io/mindlab/#chapter/16/free) | j.factor、j.quadeq | 待核
-math.j.complete | 一元二次方程 · 利用完全平方项将二次方程化为平方形式 | ★ 缺课 | j.ident、j.quadeq | 待核
-math.j.formula | 一元二次方程 · 由判别式判根的个数并计算根 | ★ 缺课 | j.complete、j.radcalc | 待核
-math.j.vieta | 一元二次方程 · 利用根的和与积进行简单求值 | ★ 缺课 | j.formula | 待核
-math.j.quadmodel | 一元二次方程 · 建立面积增长模型并筛选实际根 | 缺课 | j.formula、j.eqmodel | 待核
+math.j.complete | 一元二次方程 · 利用完全平方项将二次方程化为平方形式 | [有课 143](https://ytao0869-source.github.io/mindlab/#chapter/143/free) | j.ident、j.quadeq | 待核
+math.j.formula | 一元二次方程 · 由判别式判根的个数并计算根 | [有课 144](https://ytao0869-source.github.io/mindlab/#chapter/144/free) | j.complete、j.radcalc | 待核
+math.j.vieta | 一元二次方程 · 利用根的和与积进行简单求值 | [有课 145](https://ytao0869-source.github.io/mindlab/#chapter/145/free) | j.formula | 待核
+math.j.quadmodel | 一元二次方程 · 建立面积增长模型并筛选实际根 | [有课 146](https://ytao0869-source.github.io/mindlab/#chapter/146/free) | j.formula、j.eqmodel | 待核
 math.j.coord | 坐标系 · 辨认象限并根据有序坐标定位点 | ★ 缺课 | p.coord、j.signed | 待核
 math.j.coordchange | 坐标系 · 由图形平移方向求顶点坐标变化 | ★ 缺课 | j.coord、p.motion | 待核
 math.j.function | 函数 · 判断变量间是否存在唯一确定对应 | ★ 缺课 | j.expr、j.coord | 人教24·章级
