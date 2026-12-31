@@ -339,6 +339,7 @@ main .ui-screen .head{margin:0}
     <div id="root"></div>
 
   <script src="./math-solutions.js?v=472-208"></script>
+  <script src="./math-foundations.js"></script>
   <script type="module">(function(){const d=document.createElement("link").relList;if(d&&d.supports&&d.supports("modulepreload"))return;for(const _ of document.querySelectorAll('link[rel="modulepreload"]'))p(_);new MutationObserver(_=>{for(const y of _)if(y.type==="childList")for(const j of y.addedNodes)j.tagName==="LINK"&&j.rel==="modulepreload"&&p(j)}).observe(document,{childList:!0,subtree:!0});function u(_){const y={};return _.integrity&&(y.integrity=_.integrity),_.referrerPolicy&&(y.referrerPolicy=_.referrerPolicy),_.crossOrigin==="use-credentials"?y.credentials="include":_.crossOrigin==="anonymous"?y.credentials="omit":y.credentials="same-origin",y}function p(_){if(_.ep)return;_.ep=!0;const y=u(_);fetch(_.href,y)}})();var Qs={exports:{}},Nr={},Ks={exports:{}},J={};/**
  * @license React
  * react.production.min.js
@@ -1125,7 +1126,7 @@ function MLTraining({slug}){
  row.feedback&&hmJ("div",{className:"hm-feedback",role:"status",children:[hmH("strong",{children:"提交时的草稿 · "+row.clue}),hmH("p",{children:row.feedback})]}),hmH(AQFeedback,{q,attempt:{correct:row.correct,response:row.value}}),
  mlShort(row.node)&&hmJ("div",{className:"hm-feedback",children:[hmH("strong",{children:"把这一步弄懂"}),hmH("p",{children:ML_SHORT[row.node]})]}),
  !row.correct&&v2Select("这次卡在哪？（可跳过）",reason||row.reason||"",v=>{R(v);set(replace({reason:v}))},[["","尚不确定"],...V2_REASONS.map(t=>[t,t])]),
- hmH("div",{className:"hm-actions",children:[hmBtn(p.rows.length===3?"完成本组":"查看下一题",advance,false,true),!row.correct&&!mlShort(row.node)&&hmLink("回课补学",mlStudyLink(row.node))]})
+ hmH("div",{className:"hm-actions",children:[hmBtn(p.rows.length===3?"完成本组":"查看下一题",advance,false,true),!row.correct&&chId(row.node)>=0&&hmLink("回课补学",mlStudyLink(row.node))]})
  ]}):hmJ("div",{className:"hm-actions",children:[
  hmBtn("提交本题",()=>mark(),!row.value.trim()||q.kind==="number"&&aqNum(row.value)===null,true),
  hmBtn("不会，先看解析",()=>mark(true))
@@ -1194,6 +1195,7 @@ function mlShort(id){return Object.prototype.hasOwnProperty.call(ML_SHORT,id)}
 // Explanations are shown only after a response is recorded.
 function mlTransfer(id,k){
  if(!Number.isInteger(k)||k<0||k>11)throw Error("无效的题号");
+ const extra=CHLessons[chId(id)]?.variant;if(extra)return hmQ(...extra(k));if(mlCanonical(id)!==id)return mlTransfer(mlCanonical(id),k);
  const n=k+2,m=n+1,r=n+2,t=2+k%3,h=n*n+1,v=n*n-1,z=2*n;
  const frac=(a,b)=>{let c=Math.abs(a),d=b;while(d)[c,d]=[d,c%d];return b===c?String(a/c):a/c+"/"+b/c};
  const Q=(p,a,e)=>hmQ(p,String(a),e),f=frac;
@@ -2172,7 +2174,7 @@ function MLPre({id,pre,s}){
  function status(p){
  const rec=s.records[p.id],a=cache[p.id],item=hmItems().find(q=>q.node===p.id);
  if(hmDue(rec)||rec?.status==="defer")return "待复习";
- if(rec?.status==="pass")return "小测通过";
+ if(uiLessonDone(s,mlCanonical(p.id)))return "小测通过";
  if(rec?.status==="ai")return "AI 小测通过 · 待复核";
  if(a==="ok")return "先修检查通过";
  if(a==="miss")return "检查未通过 · 建议补学";
@@ -2187,7 +2189,7 @@ function MLPre({id,pre,s}){
  return hmJ("div",{className:"hm-feedback",children:[hmH("h3",{children:p.name+" · "+status(p)}),
  cache.read&&l&&hmJ("div",{children:[hmH("p",{children:l.idea}),l.example&&hmH("p",{children:l.example}),l.pit&&hmH("p",{children:"易错点："+l.pit})]}),
  !q?hmH("p",{children:"暂无检查题，可暂缓。"}):cache[k]==="ok"?hmJ(i.Fragment,{children:[hmH("p",{children:"答对了！单题通过仅作参考。"}),mlExplain(q)]}):hmJ("div",{children:[hmH("p",{children:q.prompt}),hmH(AQInput,{q,value:input,onChange:I}),hmBtn("检查答案",()=>save({[k]:aqGrade(q,input)?"ok":"miss"}),!input.trim()||(q.kind==="number"&&aqNum(input)===null),true),miss&&hmH("p",{role:"status",children:"建议先补学，再重试。"+q.explanation}),miss&&mlExplain(q)]}),
- hmH("div",{className:"hm-actions",children:[l&&!cache.read&&hmBtn("免费补学",()=>save({read:true,[k]:cache[k]||"read"})),hmBtn("返回当前课",exit),hmBtn("暂缓检查",()=>save({open:"",read:false,[k]:cache[k]||"later"}))]})]},k)
+ hmH("div",{className:"hm-actions",children:[chId(k)>=0&&hmLink('去互动课补学',v2BackURL(chId(k))),l&&!cache.read&&hmBtn("免费补学",()=>save({read:true,[k]:cache[k]||"read"})),hmBtn("返回当前课",exit),hmBtn("暂缓检查",()=>save({open:"",read:false,[k]:cache[k]||"later"}))]})]},k)
  }
  return hmJ("details",{className:"hm-panel",open:!!selected,children:[hmH("summary",{children:"先修检查 · "+pre.length+" 项（按需展开）"}),hmH("small",{children:"每项可用本课时间做一道免费检查。未测试不算答错，暂缓不影响继续学习。"}),...pre.map(p=>hmJ("div",{className:"hm-actions",children:[hmH("span",{children:p.name+" · "+status(p)}),hmBtn("检查这项",()=>save({open:p.id,read:false})),hmLink("目录","#knowledge/"+encodeURIComponent(p.id))]},p.id)),selected&&panel(selected),warn&&hmH("p",{role:"alert",children:warn})]})
 }
@@ -3052,13 +3054,22 @@ function mlCourse([id,scene,why,examples,lab,quiz]){
  return {id,scene,lab,words:[["从熟悉的地方出发",why,"先用自己的话解释你要找的量。"],[n.name,l.idea,l.example],["换个角度检查",l.pit||examples[2][3], "接下来试着自己推一遍，写错可以重试。"]],examples,quiz:quiz.map(([p,k,e])=>[p,"",k,e])}
 }
 CHLessons.push(...MLWorkshop.map(mlCourse));
+const mlFound=window.MLFound,mlCanonical=id=>mlFound?.aliases[id]||id;
+for(const row of mlFound?.rows||[]){
+ const [id,scene,idea,example,pit,examples,lab,quiz,variant]=row;
+ const questions=[0,7].map(k=>hmQ(...variant(k)));
+ HM_LESSONS[id]={idea,example,pit,questions};
+ CHLessons.push({...mlCourse([id,scene,idea,examples,lab,quiz.map(([p,a,...why])=>[p,a,why.join("")])]),foundation:true,variant})
+}
+for(const [alias,id] of Object.entries(mlFound?.aliases||{}))HM_LESSONS[alias]=HM_LESSONS[id];
+
 const uiStages=[["primary","小学"],["junior","初中"],["senior","高中"],["exam","高考"]];
 const uiStage=n=>n.stage.startsWith("小学")?"primary":n.stage.startsWith("初")?"junior":n.stage.startsWith("高考")?"exam":"senior";
 const uiClassURL=j=>"#chapter/"+(j+1)+"/free";
 function MLClasses({stage}){
  const [q,Q]=$.useState(""),s=hmLoad(),picked=uiStages.some(([a])=>a===stage)?stage:"senior",term=sfClean(q);
  const byBook=new Map(),found=[],all=CHLessons.map(({id},j)=>({n:Go.get(id),j,id}));
- const results=term?sfMatches(term):[],hits=new Set(results.map(n=>n.id));
+ const results=term?sfMatches(term):[],hits=new Set(results.map(n=>n.id));for(const [a,b] of Object.entries(mlFound?.aliases||{}))if(hits.has(a))hits.add(b);
  for(const row of all){
   const {n,id}=row;
   if(term?!hits.has(id)&&!sfClean(n.grade_or_module+n.stage+n.core_concepts.join("")).includes(term):uiStage(n)!==picked)continue;
@@ -3080,7 +3091,7 @@ function MLClasses({stage}){
  function lesson({n,j,id}){
   const d=s.chapters?.[id],status=state(id);
   return hmJ("a",{className:"ui-lesson",href:uiClassURL(j),children:[
-   hmJ("span",{className:"ui-text",children:[hmH("strong",{children:n.name}),d&&!uiLessonDone(s,id)&&hmH("small",{children:chTitles[d.step]})]}),uiStatus(...status),uiIcon("chev",17)
+   hmJ("span",{className:"ui-text",children:[hmH("strong",{children:n.name+(Object.entries(mlFound?.aliases||{}).filter(([,b])=>b===id).map(([a])=>' · 含'+Go.get(a).name).join(''))}),d&&!uiLessonDone(s,id)&&hmH("small",{children:chTitles[d.step]})]}),uiStatus(...status),uiIcon("chev",17)
   ]},id)
  }
  const last=s.lastFree&&s.lastClass,entry=all.find(v=>v.id===last&&uiStage(v.n)===picked);
@@ -3129,8 +3140,9 @@ function MLStep({d,step,save,c}){
  return out
 }
 function MLLive(c,d,save){
+ if(c.foundation)return mlFound.live(c,d,save,hmH,hmBtn);
  const [goal,lo,hi,calc,target,type]=c.lab,vals=Array.from({length:hi-lo+1},(_,i)=>i+lo),num=x=>Number.isFinite(x)?+x.toFixed(4):"无定义";
- const x=d.x??lo,y=calc(x),active=Number.isFinite(y)&&Math.abs(y-target)<1e-7,seen=d.seen||[],pair=c.id==="math.h.function",hits=[...new Set(seen)].filter(v=>vals.includes(v)&&Math.abs(calc(v)-target)<1e-7),ok=pair?hits.length>=2:active&&seen.length>=2;
+ const x=d.x??lo,y=calc(x),active=Number.isFinite(y)&&Math.abs(y-target)<1e-7,seen=d.seen||[],pair=c.id==="math.h.function",hits=[...new Set(seen)].filter(v=>vals.includes(v)&&Math.abs(calc(v)-target)<1e-7),needTwo=pair||["math.j.quadeq","math.h.sine","math.h.parabola","math.h.derivopt","math.g.model"].includes(c.id),ok=needTwo?hits.length>=2:active&&seen.length>=2;
  const choose=v=>save({x:v,seen:[...new Set([...seen,v])]});
  const h=hmH,J=hmJ,el=[],line=(x1,y1,x2,y2,stroke="#7590a5",w=1)=>el.push(h("line",{x1,y1,x2,y2,stroke,strokeWidth:w},el.length)),label=(x,y,t)=>el.push(h("text",{x,y,fill:"#143e58",textAnchor:"middle",fontSize:13,children:t},el.length));
  const pts=vals.map(calc),max=Math.max(1,...pts.filter(Number.isFinite).map(Math.abs),Math.abs(target)),px=v=>24+248*(v-lo)/(hi-lo),py=v=>91-69*v/max;
@@ -3238,10 +3250,10 @@ function MLLive(c,d,save){
  if(Number.isFinite(y))line(px(x),91,px(x),py(y),"#bc410c",2)
  }
  if(pair){line(px(lo),py(target),px(hi),py(target),"#ab460b",1.7);label(259,py(target)-7,"y = 10");for(const k of hits)el.push(h("circle",{cx:px(k),cy:py(target),r:7,stroke:"#0d6456",strokeWidth:2,fill:"none"},el.length))}
- return [h("h3",{children:type+"实验"}),h("p",{children:goal}),h("svg",{viewBox:"0 0 296 190",role:"img","aria-label":type+"动态演示",style:{background:"#eef6ff",width:"100%",maxWidth:470,borderRadius:14},children:el}),h("div",{className:"hm-actions",children:vals.map(v=>hmBtn(String(v),()=>choose(v),false,v===x))}),h("strong",{children:"输入 "+x+" → "+num(y)}),h("p",{role:"status",children:pair?(ok?"两个不同输入都得到 10。正负相反的数平方相同，所以同一个输出可以对应多个输入。":hits.length?"已找到一个输入。试试关于纵轴对称的点。":"找到两个落在橙色水平线上的点。"):ok?"达成目标！请比较两次操作，解释结果为什么变化。":seen.length<2?"先选择两个不同的输入，比较输出。":!Number.isFinite(y)?"这个输入使式子无意义，请检查范围。":"还没达到目标，比较相邻输入再调整。"}),h("small",{children:"对照记录（输出最多保留四位小数） "+seen.map(v=>v+" → "+num(calc(v))).join(" ｜ ")}),ok]
+ return [h("h3",{children:type+"实验"}),h("p",{children:goal}),h("svg",{viewBox:"0 0 296 190",role:"img","aria-label":type+"动态演示",style:{background:"#eef6ff",width:"100%",maxWidth:470,borderRadius:14},children:el}),h("div",{className:"hm-actions",children:vals.map(v=>hmBtn(String(v),()=>choose(v),false,v===x))}),h("strong",{children:"输入 "+x+" → "+num(y)}),h("p",{role:"status",children:needTwo&&!pair?"已找到 "+hits.length+"/2 · "+(ok?"两个不同的解都验证成功。":hits.length?"保留这个解，继续寻找另一个不同的解。":"只有符合目标的不同输入才计数。"):pair?(ok?"两个不同输入都得到 10。正负相反的数平方相同，所以同一个输出可以对应多个输入。":hits.length?"已找到一个输入。试试关于纵轴对称的点。":"找到两个落在橙色水平线上的点。"):ok?"达成目标！请比较两次操作，解释结果为什么变化。":seen.length<2?"先选择两个不同的输入，比较输出。":!Number.isFinite(y)?"这个输入使式子无意义，请检查范围。":"还没达到目标，比较相邻输入再调整。"}),h("small",{children:"对照记录（输出最多保留四位小数） "+seen.map(v=>v+" → "+num(calc(v))).join(" ｜ ")}),ok]
 }
 const chTitles=["从生活开始","例题一","例题二","例题三","动手实验","独立检测"];
-const chId=id=>CHLessons.findIndex(x=>x.id===id);
+const chId=id=>CHLessons.findIndex(x=>x.id===mlCanonical(id));
 function chTest(c){return c.quiz.map(([p,opts,k,why])=>opts?hmC(p,opts.split("/"),Number(k),why):hmQ(p,k,why))}
 function chLab(i,d,save){
  const a=d.lab||[],nums=[1,2,3,4,5,6],fmt=x=>x.length?"{"+x.join(", ")+"}":"∅";
@@ -3341,7 +3353,7 @@ function CHRoom({index}){
  body.push(head(correct+" / 4 正确"),p(d.passed?(d.routeDate?"本课已完成，已记入路线。小测通过后仍需复习。":"本课已完成，原路线记录保持不变。"):"请对照解析找出原因。错题可在错题本复练。"));
  if(!d.passed)body.push(hmH(V2AfterQuiz,{id,qs,answers}));if(!d.passed||official)body.push(hmBtn("重新独立作答",()=>save({draftRound:(d.draftRound||0)+1,graded:false,answers:{},passed:false}),blocked,true));
  body.push(hmLink("换题巩固 · 自适应练习","#drill/"+id));
- if(d.passed){const follow=hmQueue(s,plan)[0];body.push(row([d.routeDate&&follow&&hmLink("下一项 · "+follow.name,"#high-lesson/"+follow.id,true),!d.routeDate&&(index<4||index>=5&&index<CHLessons.length-1)&&!blocked&&hmLink("下一课 · "+Go.get(CHLessons[index+1].id).name,free?uiClassURL(index+1):"#chapter/"+(index+2),true),hmLink("查看学情","#report")]))}
+ if(d.passed){const follow=hmQueue(s,plan)[0];body.push(row([d.routeDate&&follow&&hmLink("下一项 · "+follow.name,"#high-lesson/"+follow.id,true),!d.routeDate&&(index<4||index>=5&&index<CHLessons.length-1&&index!==117)&&!blocked&&hmLink("下一课 · "+Go.get(CHLessons[index+1].id).name,free?uiClassURL(index+1):"#chapter/"+(index+2),true),hmLink("查看学情","#report")]))}
  }
  }
  const needsReview=official&&(d.passed||hmDue(rec)&&["ai","pass"].includes(rec?.status)&&d.reviewFor!==rec.date);
