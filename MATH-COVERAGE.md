@@ -1,0 +1,272 @@
+# MindLab 数学课程对照表
+
+基线 [66f685e](https://github.com/ytao0869-source/mindlab/tree/66f685e) 的 219 个能力节点和 444 条直接先修边，逐 ID 检查无断链、无环。按能进入课堂、做例题、操作实验并交独立卷的标准计数。目录中的 course_status、review_status 与课堂代码分离，短讲、筛查题、外链、实验室和 AI 缓存均不单算一课。
+
+现有 122 个独立课堂（488 道独立题），2 个映射，覆盖 124/219。当前目录缺 95 个，小学 27、初中 68，其中 34 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
+
+## 判定与局限
+
+- math.j.syselim 复用 math.j.sys。例 1 相加、例 2 相减，检测第 1、3 题含代回两式核对和整式同乘消元。math.j.quadfactor 复用 math.j.quadeq。例 2、3 逐因式置零、保留零根，实验查两根，第 3 题有迁移。两个入口在课程搜索中可用。
+- 其他同名或相近课按能力拆分。例如高中函数代入题不足以单独检验初中对应关系是否唯一，单步概率加一次抛币示例不足以覆盖完整树状图，估计总量也不能代替小学平均数的移多补少。待补指尚无满足此目标的完整专课或可直接复用课，可能已有零散例题。
+- 先修列忠实记录工程依赖，不作硬门槛。例如正负数未必需要先完成整节应用题，数轴也不必先学完平面运动。按作答证据建议补学，允许跳过。学段和年级沿用项目分组，未完成新教材逐册定位。课程存在与课标对齐分列。仅标出实际抽查的主题，其余待核。全表均未做官方审定、逐条完整性鉴定或地方考纲预测。
+
+## 来源与目录之外的工作
+
+1. 教育部[义教通知](https://www.moe.gov.cn/srcsite/A26/s8001/202204/t20220420_619921.html)和[2022 数学原版](https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582346895190.pdf)第四学段含反比例函数、统计和作图。[高中 2017 年版 2020 修订通知](https://www.moe.gov.cn/srcsite/A26/s8001/202006/t20200603_462199.html)作历史参照。
+2. 义教 2022 年版 2025 年修订，[项目所列青浦索引](https://fxzx.qpedu.cn/jhzx/kcjs/kcbz/511597.htm)详情未能直接打开，另查[转载 PDF](https://tiesto-math.com/standard-2025.pdf)。第一学段数与运算涉及万以内数位比较和整数四则，第三学段有分数小数混合运算，第四学段涉及有理数、根式、乘法公式、作图及统计。转载本未与部发原件逐页比对。
+3. 高中 2017 年版 2025 年修订，[学校附件目录](https://www.scmlzx.cn/news/202511/497838942620618752.html)、[培训](https://xbzprtjcyj.swu.edu.cn/info/1077/1335.htm)和[学校转载 PDF](https://www.scmlzx.net/uploadfile/2025/1110/%EF%BC%883%EF%BC%89%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E6%95%B0%E5%AD%A6%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%E6%97%A5%E5%B8%B8%E4%BF%AE%E8%AE%A2%E7%89%88%EF%BC%882017%E5%B9%B4%E7%89%882025%E5%B9%B4%E4%BF%AE%E8%AE%A2%EF%BC%89.pdf)，抽查函数与选择性必修数列。带星号的数学归纳法需另核适用要求。高考综合与初高中衔接是本项目编组。
+4. 小学[人教 2024 一上公开目录索引](https://www.51jiaoxi.com/sx/tb_b3002391/p6/)可核 5 以内数、11 至 20，不能代替全六年级。[人教社 2024 初中新教材说明](https://www.pep.com.cn/xw/zt/hd/12/xjcjs/cz/202408/t20240826_1994351.html)说明函数分章、数据分组和四分位数。[旧九下目录](https://www.pep.com.cn/products/jc/czjks/201602/t20160228_1258442.shtml)有投影与视图，现行位置待核。[高中 2019 目录汇编](https://mathhand.com/chinese/science/mathematics/高中教科书数学目录.pdf)核第一册集合、逻辑、不等式、函数章节，属第三方。项目 14 条来源中的高校附件未能核实逐册版本或授权，不复制教材题文。
+5. 219 以外另列候补。小学第一学段实物与立体图形辨识、面与平面图形对应，初中尺规作角平分线、中垂线、过点作垂线和平行线、按给定条件作三角形、角平分线性质与逆向判定均有 2025 转载文本依据，目录缺专门目标。四分位数与箱线图关系须并入数据分布教学或另补。投影与视图先对照新版。综合实践、各年级细目、选修及地区差异仍待核，不将这些未知数计入本表缺课数。
+
+## 逐节点索引
+
+序号对应 #chapter/序号/free。先修中省略公共前缀 math. 。★ 为当前未补的高中或衔接直接先修。
+
+### 小学必要基础
+
+ID | 章节与能力 | 课堂 | 直接先修 | 核实范围
+---|---|---|---|---
+math.p.place | 数与运算 · 按数位读写自然数并比较大小 | [有课 119](https://ytao0869-source.github.io/mindlab/#chapter/119/free) | 无 | 义教25·第一学段
+math.p.addsub | 数与运算 · 用进位与退位处理整数加减 | [有课 120](https://ytao0869-source.github.io/mindlab/#chapter/120/free) | p.place | 义教25·第一学段
+math.p.multiply | 数与运算 · 用乘法表达相同加数的和 | [有课 121](https://ytao0869-source.github.io/mindlab/#chapter/121/free) | p.addsub | 义教25·第一学段
+math.p.divide | 数与运算 · 区分平均分与按组分并求商 | [有课 122](https://ytao0869-source.github.io/mindlab/#chapter/122/free) | p.multiply | 义教25·第一学段
+math.p.order | 数与运算 · 按优先级和括号完成混合运算 | 缺课 | p.addsub、p.divide | 待核
+math.p.laws | 数与运算 · 用交换结合分配律简化计算 | 缺课 | p.order | 待核
+math.p.factor | 数与运算 · 列举因数和倍数并辨别质数合数 | 缺课 | p.divide | 待核
+math.p.gcd | 数与运算 · 求最大公因数和最小公倍数 | 缺课 | p.factor | 待核
+math.p.decimal | 数与运算 · 用位值理解小数并比较与四舍五入 | 缺课 | p.place | 待核
+math.p.decimalcalc | 数与运算 · 按规则计算小数并估算检验 | 缺课 | p.decimal、p.order | 义教25·第三学段
+math.p.fraction | 数与运算 · 用等分解释分数并区分分子分母 | 缺课 | p.divide | 待核
+math.p.fracequiv | 数与运算 · 约分通分并判断等值分数 | 缺课 | p.fraction、p.gcd | 待核
+math.p.fracadd | 数与运算 · 通分并完成异分母分数加减 | [有课 6](https://ytao0869-source.github.io/mindlab/#chapter/6/free) | p.fracequiv、p.addsub | 义教25·第三学段
+math.p.fracmul | 数与运算 · 用倒数和分数乘法完成乘除运算 | 缺课 | p.fracequiv、p.multiply | 义教25·第三学段
+math.p.percent | 数与运算 · 在小数分数百分数之间转换 | ★ 缺课 | p.fracequiv、p.decimalcalc | 待核
+math.p.ratio | 数与运算 · 化简比并利用比例求未知量 | ★ 缺课 | p.fracmul、p.percent | 待核
+math.p.prop | 数与运算 · 根据数量变化识别比值或乘积是否恒定 | 缺课 | p.ratio | 待核
+math.p.unit | 数量关系 · 转换长度面积体积时间常见单位 | 缺课 | p.place | 待核
+math.p.word | 数量关系 · 画线段图建立总量单价速度等数量关系 | 缺课 | p.order、p.unit | 待核
+math.p.symbol | 数量关系 · 用字母表达数量关系和运算规律 | 缺课 | p.laws、p.word | 待核
+math.p.eq | 数量关系 · 用等式性质求未知量并验算 | 缺课 | p.symbol、p.fracmul | 待核
+math.p.angle | 图形与几何 · 借助量角器辨别角并测量角度 | 缺课 | p.unit | 待核
+math.p.perim | 图形与几何 · 计算多边形周长并解释计量单位 | 缺课 | p.angle、p.addsub | 待核
+math.p.area | 图形与几何 · 借助割补推导矩形三角形平行四边形梯形面积 | 缺课 | p.perim、p.fracmul | 待核
+math.p.circle | 图形与几何 · 辨别直径半径并计算简单圆周长和面积 | ★ 缺课 | p.area、p.decimalcalc | 待核
+math.p.volume | 图形与几何 · 计算长方体正方体圆柱的表面积和体积 | ★ 缺课 | p.area、p.circle | 待核
+math.p.motion | 图形与几何 · 识别轴对称平移旋转及其不变量 | 缺课 | p.angle、p.perim | 待核
+math.p.coord | 图形与几何 · 用有序数对在网格上定位 | 缺课 | p.place、p.motion | 待核
+math.p.collect | 统计与概率 · 分类并将数据填写到统计表 | 缺课 | p.place | 待核
+math.p.chart | 统计与概率 · 由条形折线扇形图提取并比较数据 | 缺课 | p.collect、p.percent | 待核
+math.p.avg | 统计与概率 · 计算平均值并解释代表水平 | 缺课 | p.collect、p.divide | 待核
+math.p.chance | 统计与概率 · 比较事件可能性并记录重复试验 | 缺课 | p.collect、p.fraction | 待核
+
+### 初中
+
+ID | 章节与能力 | 课堂 | 直接先修 | 核实范围
+---|---|---|---|---
+math.j.signed | 有理数 · 用符号表达相对量 | 缺课 | p.place、p.word | 义教25·第四学段
+math.j.abs | 有理数 · 在数轴上定位并比较相反数绝对值 | 缺课 | j.signed、p.coord | 义教25·第四学段
+math.j.ratadd | 有理数 · 按符号和绝对值完成加减 | [有课 7](https://ytao0869-source.github.io/mindlab/#chapter/7/free) | j.abs、p.fracadd | 义教25·第四学段
+math.j.ratmul | 有理数 · 依据符号法则进行乘除 | 缺课 | j.ratadd、p.fracmul | 义教25·第四学段
+math.j.power | 有理数 · 理解底数指数并区分负数乘方括号 | [有课 8](https://ytao0869-source.github.io/mindlab/#chapter/8/free) | j.ratmul、p.order | 义教25·第四学段
+math.j.sci | 有理数 · 用科学记数法表示数量级 | 缺课 | j.power、p.decimal | 待核
+math.j.expr | 整式 · 用代数式表达关系并代入求值 | ★ 缺课 | p.symbol、j.ratadd | 待核
+math.j.term | 整式 · 区分系数次数同类项并合并同类项 | 缺课 | j.expr、j.power | 义教25·第四学段
+math.j.bracket | 整式 · 去括号并合并同类项 | [有课 9](https://ytao0869-source.github.io/mindlab/#chapter/9/free) | j.term、j.ratadd | 待核
+math.j.explaw | 整式 · 用整式乘法与幂运算律计算 | ★ 缺课 | j.bracket、j.power | 义教25·第四学段
+math.j.ident | 整式 · 识别平方差与完全平方公式 | ★ 缺课 | j.explaw | 义教25·第四学段
+math.j.factor | 整式 · 选择提公因式与公式法分解多项式 | [有课 14](https://ytao0869-source.github.io/mindlab/#chapter/14/free) | j.ident | 待核
+math.j.lineq | 方程与不等式 · 去分母去括号移项合并求解 | [有课 10](https://ytao0869-source.github.io/mindlab/#chapter/10/free) | p.eq、j.bracket、j.ratmul | 待核
+math.j.eqmodel | 方程与不等式 · 从数量关系设未知数列方程并检验 | 缺课 | j.lineq、p.word | 待核
+math.j.sys | 方程与不等式 · 建立方程组并用代入消元 | [有课 13](https://ytao0869-source.github.io/mindlab/#chapter/13/free) | j.lineq | 待核
+math.j.syselim | 方程与不等式 · 用加减消元求交集并复核两式 | [复用 math.j.sys 13](https://ytao0869-source.github.io/mindlab/#chapter/13/free) | j.sys、j.explaw | 待核
+math.j.ineq | 方程与不等式 · 依据性质求解并在数轴表示 | [有课 11](https://ytao0869-source.github.io/mindlab/#chapter/11/free) | j.lineq、j.abs | 待核
+math.j.ineqsys | 方程与不等式 · 用数轴交集求不等式组 | [有课 12](https://ytao0869-source.github.io/mindlab/#chapter/12/free) | j.ineq | 待核
+math.j.ineqmodel | 方程与不等式 · 把资源限制写成不等式并选择可行解 | 缺课 | j.ineqsys、j.eqmodel | 待核
+math.j.root | 实数与二次根式 · 辨别平方根算术平方根与立方根 | 缺课 | j.power、j.abs | 义教25·第四学段
+math.j.real | 实数与二次根式 · 识别有理数无理数并比较 | ★ 缺课 | j.root、j.abs | 义教25·第四学段
+math.j.rad | 实数与二次根式 · 辨认有意义的范围并化为最简根式 | 缺课 | j.real、j.factor | 待核
+math.j.radcalc | 实数与二次根式 · 正确完成同类根式及乘除运算 | ★ 缺课 | j.rad、j.ident | 待核
+math.j.rationalexpr | 分式 · 求有意义的范围并约分通分 | 缺课 | j.factor、p.fracequiv | 待核
+math.j.rationalcalc | 分式 · 完成分式四则混合运算 | ★ 缺课 | j.rationalexpr、p.fracmul | 待核
+math.j.rationaleq | 分式 · 去分母求解并验增根 | [有课 15](https://ytao0869-source.github.io/mindlab/#chapter/15/free) | j.rationalcalc、j.lineq | 待核
+math.j.quadeq | 一元二次方程 · 判断标准式并用开平方求根 | [有课 16](https://ytao0869-source.github.io/mindlab/#chapter/16/free) | j.root、j.lineq | 待核
+math.j.quadfactor | 一元二次方程 · 由两因式乘积为零解方程 | [复用 math.j.quadeq 16](https://ytao0869-source.github.io/mindlab/#chapter/16/free) | j.factor、j.quadeq | 待核
+math.j.complete | 一元二次方程 · 利用完全平方项将二次方程化为平方形式 | ★ 缺课 | j.ident、j.quadeq | 待核
+math.j.formula | 一元二次方程 · 由判别式判根的个数并计算根 | ★ 缺课 | j.complete、j.radcalc | 待核
+math.j.vieta | 一元二次方程 · 利用根的和与积进行简单求值 | ★ 缺课 | j.formula | 待核
+math.j.quadmodel | 一元二次方程 · 建立面积增长模型并筛选实际根 | 缺课 | j.formula、j.eqmodel | 待核
+math.j.coord | 坐标系 · 辨认象限并根据有序坐标定位点 | ★ 缺课 | p.coord、j.signed | 待核
+math.j.coordchange | 坐标系 · 由图形平移方向求顶点坐标变化 | ★ 缺课 | j.coord、p.motion | 待核
+math.j.function | 函数 · 判断变量间是否存在唯一确定对应 | ★ 缺课 | j.expr、j.coord | 人教24·章级
+math.j.domain | 函数 · 结合分母根式和实际条件判断取值 | [有课 20](https://ytao0869-source.github.io/mindlab/#chapter/20/free) | j.function、j.rationalexpr、j.rad、j.ineq | 待核
+math.j.graph | 函数 · 在表格图象解析式间转换并解释函数值 | ★ 缺课 | j.function、j.coord | 待核
+math.j.linearform | 一次函数 · 判断一次函数表达式并识别正比例特例 | 缺课 | j.function、j.expr | 待核
+math.j.slope | 一次函数 · 由两点的变化量求斜率并解释增减 | [有课 17](https://ytao0869-source.github.io/mindlab/#chapter/17/free) | j.linearform、j.graph、p.ratio | 待核
+math.j.intercept | 一次函数 · 求坐标轴交点并解释纵截距 | 缺课 | j.linearform、j.lineq | 待核
+math.j.linegraph | 一次函数 · 用两点绘制直线并判断性质 | 缺课 | j.slope、j.intercept | 待核
+math.j.fitline | 一次函数 · 利用两个点解出一次函数参数 | ★ 缺课 | j.slope、j.intercept、j.sys | 待核
+math.j.linecross | 一次函数 · 用直线交点与代数方程理解解 | ★ 缺课 | j.fitline、j.syselim | 待核
+math.j.linemodel | 一次函数 · 用分段或线性关系比较计费方案 | 缺课 | j.fitline、j.domain、j.ineqmodel | 待核
+math.j.inverse | 反比例函数 · 识别关系并确定比例系数 | 缺课 | j.function、p.prop | 义教22·新版待核
+math.j.inversegraph | 反比例函数 · 判断象限分布与同支单调性 | ★ 缺课 | j.inverse、j.graph | 义教22·新版待核
+math.j.inversemodel | 反比例函数 · 由图表建立反比例关系并解释含义 | 缺课 | j.inversegraph、j.domain | 义教22·新版待核
+math.j.quadgraph | 二次函数 · 由顶点式确定开口顶点对称轴 | [有课 18](https://ytao0869-source.github.io/mindlab/#chapter/18/free) | j.complete、j.graph | 待核
+math.j.quadzero | 二次函数 · 结合二次方程判断交点个数 | ★ 缺课 | j.quadgraph、j.formula | 待核
+math.j.quadfit | 二次函数 · 根据三个独立条件选择形式求参数 | 缺课 | j.quadgraph、j.vieta | 待核
+math.j.quadopt | 二次函数 · 在规定范围求最值 | ★ 缺课 | j.quadfit、j.domain | 待核
+math.j.segment | 几何基础 · 辨别直线射线线段并计算角的和差 | 缺课 | p.angle、p.perim | 待核
+math.j.parallel | 几何基础 · 运用对顶角邻补角及平行线性质求角 | ★ 缺课 | j.segment | 待核
+math.j.proof | 几何基础 · 区分已知与结论并写清依据及逻辑链 | ★ 缺课 | j.parallel | 待核
+math.j.triangle | 三角形 · 使用三边关系内角和外角关系求量 | 缺课 | j.parallel、p.perim | 待核
+math.j.congruent | 三角形 · 按对应顶点选择全等判定并证明 | 缺课 | j.triangle、j.proof | 待核
+math.j.congprop | 三角形 · 从全等推导对应边角相等 | 缺课 | j.congruent | 待核
+math.j.isosceles | 三角形 · 使用等腰三角形性质和判定推理 | 缺课 | j.congprop | 待核
+math.j.pyth | 三角形 · 辨认直角三角斜边并用勾股定理 | [有课 19](https://ytao0869-source.github.io/mindlab/#chapter/19/free) | j.triangle、j.root | 待核
+math.j.pythrev | 三角形 · 由三边平方关系判定是否直角三角形 | 缺课 | j.pyth、j.proof | 待核
+math.j.sym | 图形的变化 · 依照中垂线性质证明距离相等 | 缺课 | p.motion、j.congruent | 待核
+math.j.rotate | 图形的变化 · 借助旋转角与对应点关系求边角 | 缺课 | j.congprop、p.motion | 待核
+math.j.simscale | 图形的变化 · 根据等角及边成比例辨别相似图形 | 缺课 | p.ratio、j.triangle | 待核
+math.j.simprove | 图形的变化 · 用角相等或边比例证明相似 | ★ 缺课 | j.simscale、j.proof | 待核
+math.j.simarea | 图形的变化 · 根据相似比计算面积比与测量量 | 缺课 | j.simprove、p.area | 待核
+math.j.polygon | 四边形 · 通过分三角形推导运用内外角和 | 缺课 | j.triangle | 待核
+math.j.para | 四边形 · 运用性质和判定证明或求量 | 缺课 | j.polygon、j.congruent | 待核
+math.j.specialquad | 四边形 · 辨认特殊四边形条件并用对角线性质 | 缺课 | j.para | 待核
+math.j.circle | 圆 · 辨别圆心角弧弦与相关对称性质 | ★ 缺课 | p.circle、j.congprop | 待核
+math.j.inscribed | 圆 · 同弧圆周角及直径所对角求量 | 缺课 | j.circle、j.triangle | 待核
+math.j.tangent | 圆 · 利用半径垂直切线的性质与判定 | 缺课 | j.circle、j.pythrev | 待核
+math.j.arcsector | 圆 · 由圆心角计算弧长扇形面积 | ★ 缺课 | j.circle、p.circle、p.percent | 待核
+math.j.trigratio | 锐角三角函数 · 按所选锐角辨认对邻斜边并求比值 | ★ 缺课 | j.pyth、p.ratio | 待核
+math.j.specialangle | 锐角三角函数 · 由特殊直角三角形推得三角比并计算 | 缺课 | j.trigratio、j.radcalc | 待核
+math.j.solve_rt | 锐角三角函数 · 根据边角条件求未知量并应用测量 | 缺课 | j.specialangle、j.simarea | 待核
+math.j.sample | 数据收集与描述 · 辨别调查方式并选择合理样本 | ★ 缺课 | p.collect | 待核
+math.j.freq | 数据收集与描述 · 对数据分组并计算频数频率 | ★ 缺课 | j.sample、p.percent | 人教24·章级
+math.j.statgraph | 数据收集与描述 · 选择适合数据类型的图表并解读 | ★ 缺课 | j.freq、p.chart | 待核
+math.j.center | 数据收集与描述 · 按数据结构计算并选择代表量 | 缺课 | p.avg、j.freq | 待核
+math.j.var | 数据收集与描述 · 计算方差并比较两组数据稳定程度 | ★ 缺课 | j.center、j.power | 待核
+math.j.quartile | 数据收集与描述 · 按所用规则定位四分位数并解释分布 | ★ 缺课 | j.center、j.statgraph | 义教25·第四学段
+math.j.event | 概率初步 · 区分必然不可能随机事件并理解概率范围 | 缺课 | p.chance | 待核
+math.j.listprob | 概率初步 · 列出等可能结果并算事件概率 | [有课 21](https://ytao0869-source.github.io/mindlab/#chapter/21/free) | j.event、p.fraction | 待核
+math.j.tree | 概率初步 · 用列表或树状图计算多步实验概率 | ★ 缺课 | j.listprob | 待核
+math.j.freqprob | 概率初步 · 用大量重复试验频率估计概率并解释误差 | 缺课 | j.freq、j.event | 待核
+
+### 初高中衔接
+
+ID | 章节与能力 | 课堂 | 直接先修 | 核实范围
+---|---|---|---|---
+math.b.expression | 代数与函数基础复习 · 根式分式整式混合变形时检查定义域 | [有课 22](https://ytao0869-source.github.io/mindlab/#chapter/22/free) | j.radcalc、j.rationalcalc、j.factor | 待核
+math.b.sign | 代数与函数基础复习 · 根据因式零点分析乘积符号并写区间 | [有课 23](https://ytao0869-source.github.io/mindlab/#chapter/23/free) | j.ineqsys、j.factor、j.quadzero | 待核
+math.b.graph | 代数与函数基础复习 · 结合线性二次反比例函数比较交点 | [有课 24](https://ytao0869-source.github.io/mindlab/#chapter/24/free) | j.linecross、j.inversegraph、j.quadzero | 待核
+math.b.proof | 代数与函数基础复习 · 辨别充分推理依据并构造反例 | [有课 25](https://ytao0869-source.github.io/mindlab/#chapter/25/free) | j.proof、j.simprove | 待核
+
+### 高中必修
+
+ID | 章节与能力 | 课堂 | 直接先修 | 核实范围
+---|---|---|---|---
+math.h.set | 集合与常用逻辑用语 · 用列举描述或区间写集合并判断元素关系 | [有课 1](https://ytao0869-source.github.io/mindlab/#chapter/1/free) | j.ineqsys | 高中19目录·章级
+math.h.setrel | 集合与常用逻辑用语 · 判断子集真子集及集合相等 | [有课 2](https://ytao0869-source.github.io/mindlab/#chapter/2/free) | h.set | 高中19目录·章级
+math.h.setops | 集合与常用逻辑用语 · 进行并交补运算并用韦恩图解释 | [有课 3](https://ytao0869-source.github.io/mindlab/#chapter/3/free) | h.setrel | 高中19目录·章级
+math.h.logic | 集合与常用逻辑用语 · 判断蕴含方向及充分必要关系 | [有课 4](https://ytao0869-source.github.io/mindlab/#chapter/4/free) | h.setops、b.proof | 高中19目录·章级
+math.h.quant | 集合与常用逻辑用语 · 区分全称存在命题并写否定 | [有课 5](https://ytao0869-source.github.io/mindlab/#chapter/5/free) | h.logic | 高中19目录·章级
+math.h.ineqprop | 一元二次函数、方程和不等式 · 判断等式不等式变形是否保持等价 | [有课 26](https://ytao0869-source.github.io/mindlab/#chapter/26/free) | j.ineq、b.expression | 待核
+math.h.quadineq | 一元二次函数、方程和不等式 · 结合判别式根与开口确定解集 | [有课 27](https://ytao0869-source.github.io/mindlab/#chapter/27/free) | j.formula、b.sign、h.ineqprop | 高中19目录·章级
+math.h.amgm | 一元二次函数、方程和不等式 · 识别正数和积条件并验证最值取等 | [有课 28](https://ytao0869-source.github.io/mindlab/#chapter/28/free) | h.ineqprop、j.radcalc | 高中19目录·章级
+math.h.function | 函数的概念与性质 · 从集合映射角度判断函数三要素 | [有课 29](https://ytao0869-source.github.io/mindlab/#chapter/29/free) | h.set、j.function | 高中25·主题
+math.h.dom | 函数的概念与性质 · 结合复合式和分段条件求定义域 | [有课 30](https://ytao0869-source.github.io/mindlab/#chapter/30/free) | h.function、b.expression、h.quadineq | 待核
+math.h.range | 函数的概念与性质 · 借图象或代数式求给定范围的值域 | [有课 31](https://ytao0869-source.github.io/mindlab/#chapter/31/free) | h.dom、j.quadopt | 待核
+math.h.monotone | 函数的概念与性质 · 按区间定义或图象证明函数增减 | [有课 32](https://ytao0869-source.github.io/mindlab/#chapter/32/free) | h.range、b.proof | 待核
+math.h.parity | 函数的概念与性质 · 先检查定义域对称再判断奇偶性 | [有课 33](https://ytao0869-source.github.io/mindlab/#chapter/33/free) | h.dom、h.function | 待核
+math.h.power | 函数的概念与性质 · 据指数考察定义域图象和性质 | [有课 34](https://ytao0869-source.github.io/mindlab/#chapter/34/free) | h.function、j.power | 待核
+math.h.piecewise | 函数的概念与性质 · 确定分段条件求值并处理边界 | [有课 35](https://ytao0869-source.github.io/mindlab/#chapter/35/free) | h.dom、h.range | 待核
+math.h.exponent | 指数函数与对数函数 · 利用根式与有理指数幂规则等价运算 | [有课 36](https://ytao0869-source.github.io/mindlab/#chapter/36/free) | j.radcalc、j.explaw | 待核
+math.h.expfunc | 指数函数与对数函数 · 据底数变化判断图象单调性和范围 | [有课 37](https://ytao0869-source.github.io/mindlab/#chapter/37/free) | h.exponent、h.monotone | 待核
+math.h.log | 指数函数与对数函数 · 在指数式对数式间转换并按性质化简 | [有课 38](https://ytao0869-source.github.io/mindlab/#chapter/38/free) | h.exponent、h.dom | 待核
+math.h.logfunc | 指数函数与对数函数 · 判断定义域值域及增减性 | [有课 39](https://ytao0869-source.github.io/mindlab/#chapter/39/free) | h.log、h.monotone、h.dom | 待核
+math.h.expmodel | 指数函数与对数函数 · 由实际增长衰减数据构建指数对数模型 | [有课 40](https://ytao0869-source.github.io/mindlab/#chapter/40/free) | h.expfunc、h.logfunc、p.percent | 待核
+math.h.zero | 指数函数与对数函数 · 联合图象与符号变化判断零点区间 | [有课 41](https://ytao0869-source.github.io/mindlab/#chapter/41/free) | h.monotone、h.piecewise、b.graph | 待核
+math.h.angle | 三角函数 · 用角度弧度表示任意角及弧长 | [有课 42](https://ytao0869-source.github.io/mindlab/#chapter/42/free) | p.circle、j.arcsector | 待核
+math.h.trigdef | 三角函数 · 用单位圆求任意角三角函数值及符号 | [有课 43](https://ytao0869-source.github.io/mindlab/#chapter/43/free) | h.angle、j.trigratio、j.coord | 待核
+math.h.trigid | 三角函数 · 利用同角关系及象限化简三角式 | [有课 44](https://ytao0869-source.github.io/mindlab/#chapter/44/free) | h.trigdef、j.ident | 待核
+math.h.triggraph | 三角函数 · 由图象读周期幅度增减区间和对称性 | [有课 45](https://ytao0869-source.github.io/mindlab/#chapter/45/free) | h.trigdef、h.monotone | 待核
+math.h.sinadd | 三角函数 · 运用三角和差公式求值化简 | [有课 46](https://ytao0869-source.github.io/mindlab/#chapter/46/free) | h.trigid、j.radcalc | 待核
+math.h.doubleangle | 三角函数 · 利用二倍角或单一正弦形式处理表达式 | [有课 47](https://ytao0869-source.github.io/mindlab/#chapter/47/free) | h.sinadd、h.triggraph | 待核
+math.h.trigtransform | 三角函数 · 用振幅角频率初相位描述图象平移伸缩 | [有课 48](https://ytao0869-source.github.io/mindlab/#chapter/48/free) | h.triggraph、h.doubleangle | 待核
+math.h.trigmodel | 三角函数 · 用观测周期极值建立简单三角模型 | [有课 49](https://ytao0869-source.github.io/mindlab/#chapter/49/free) | h.trigtransform | 待核
+math.h.vec | 平面向量及其应用 · 区分向量标量并完成向量相加相减 | [有课 50](https://ytao0869-source.github.io/mindlab/#chapter/50/free) | j.coordchange、j.parallel | 待核
+math.h.vecscale | 平面向量及其应用 · 运用数乘向量判定非零向量共线 | [有课 51](https://ytao0869-source.github.io/mindlab/#chapter/51/free) | h.vec、p.ratio | 待核
+math.h.veccoords | 平面向量及其应用 · 进行向量坐标运算及位置关系判断 | [有课 52](https://ytao0869-source.github.io/mindlab/#chapter/52/free) | h.vecscale、j.coord | 待核
+math.h.dot | 平面向量及其应用 · 借夹角坐标计算数量积并判断垂直 | [有课 53](https://ytao0869-source.github.io/mindlab/#chapter/53/free) | h.veccoords、h.trigdef | 待核
+math.h.sine | 平面向量及其应用 · 运用正弦定理求一般三角形边角并检查多解 | [有课 54](https://ytao0869-source.github.io/mindlab/#chapter/54/free) | h.trigdef、j.simprove | 待核
+math.h.cosine | 平面向量及其应用 · 运用余弦定理及三角形面积关系求未知量 | [有课 55](https://ytao0869-source.github.io/mindlab/#chapter/55/free) | h.dot、h.sine | 待核
+math.h.complex | 复数 · 用实虚部判定复数相等并在复平面表示 | [有课 56](https://ytao0869-source.github.io/mindlab/#chapter/56/free) | j.real、j.coord | 待核
+math.h.complexops | 复数 · 完成复数四则和共轭化简并求模 | [有课 57](https://ytao0869-source.github.io/mindlab/#chapter/57/free) | h.complex、j.ident | 待核
+math.h.solid | 立体几何初步 · 辨认基本体与组合体并求常见面积体积 | [有课 58](https://ytao0869-source.github.io/mindlab/#chapter/58/free) | p.volume、j.arcsector | 待核
+math.h.spacepos | 立体几何初步 · 由空间图及条件辨认相交平行异面 | [有课 59](https://ytao0869-source.github.io/mindlab/#chapter/59/free) | h.solid、j.parallel | 待核
+math.h.parallel3 | 立体几何初步 · 用线面和面面平行判定写证据链 | [有课 60](https://ytao0869-source.github.io/mindlab/#chapter/60/free) | h.spacepos、j.proof | 待核
+math.h.perp3 | 立体几何初步 · 利用线面面面垂直定理证明 | [有课 61](https://ytao0869-source.github.io/mindlab/#chapter/61/free) | h.spacepos、h.parallel3 | 待核
+math.h.solidcalc | 立体几何初步 · 构造平面截面求简单空间角与点面距 | [有课 62](https://ytao0869-source.github.io/mindlab/#chapter/62/free) | h.perp3、h.cosine、j.pyth | 待核
+math.h.sampling | 统计 · 比较简单随机分层等方法并设计抽样 | [有课 63](https://ytao0869-source.github.io/mindlab/#chapter/63/free) | j.sample、p.percent | 待核
+math.h.hist | 统计 · 由分组数据构建并解释柱面积 | [有课 64](https://ytao0869-source.github.io/mindlab/#chapter/64/free) | j.statgraph、j.freq | 待核
+math.h.est | 统计 · 用样本均值方差百分位数估计总体性质 | [有课 65](https://ytao0869-source.github.io/mindlab/#chapter/65/free) | j.var、j.quartile、h.hist | 待核
+math.h.sample | 概率 · 描述样本空间和事件运算关系 | [有课 66](https://ytao0869-source.github.io/mindlab/#chapter/66/free) | j.tree、h.setops | 待核
+math.h.classic | 概率 · 在有限等可能样本空间求事件概率 | [有课 67](https://ytao0869-source.github.io/mindlab/#chapter/67/free) | h.sample、j.listprob | 待核
+math.h.ind | 概率 · 辨别互斥独立并使用加乘运算 | [有课 68](https://ytao0869-source.github.io/mindlab/#chapter/68/free) | h.classic、h.sample | 待核
+
+### 高中选择性必修
+
+ID | 章节与能力 | 课堂 | 直接先修 | 核实范围
+---|---|---|---|---
+math.h.vec3 | 空间向量与立体几何 · 利用空间基底和坐标完成加减数乘 | [有课 69](https://ytao0869-source.github.io/mindlab/#chapter/69/free) | h.veccoords、h.spacepos | 待核
+math.h.dot3 | 空间向量与立体几何 · 运用三维坐标算数量积模及夹角 | [有课 70](https://ytao0869-source.github.io/mindlab/#chapter/70/free) | h.vec3、h.dot | 待核
+math.h.normal | 空间向量与立体几何 · 从平面内两个不共线方向求法向量 | [有课 71](https://ytao0869-source.github.io/mindlab/#chapter/71/free) | h.dot3、h.perp3 | 待核
+math.h.spaceangle | 空间向量与立体几何 · 据方向和法向量求线面及二面角 | [有课 72](https://ytao0869-source.github.io/mindlab/#chapter/72/free) | h.normal、h.dot3 | 待核
+math.h.spacedist | 空间向量与立体几何 · 利用投影求点到平面距离 | [有课 73](https://ytao0869-source.github.io/mindlab/#chapter/73/free) | h.normal、h.dot3 | 待核
+math.h.lineslope | 直线和圆的方程 · 求倾斜角斜率并处理竖直直线 | [有课 74](https://ytao0869-source.github.io/mindlab/#chapter/74/free) | j.slope、h.angle | 待核
+math.h.lineeq | 直线和圆的方程 · 按点方向或截距选择方程形式 | [有课 75](https://ytao0869-source.github.io/mindlab/#chapter/75/free) | h.lineslope、j.fitline | 待核
+math.h.linepos | 直线和圆的方程 · 用系数判平行垂直交点并求点线距 | [有课 76](https://ytao0869-source.github.io/mindlab/#chapter/76/free) | h.lineeq、h.dot | 待核
+math.h.circleeq | 直线和圆的方程 · 求标准及一般方程参数 | [有课 77](https://ytao0869-source.github.io/mindlab/#chapter/77/free) | h.linepos、j.complete | 待核
+math.h.linecircle | 直线和圆的方程 · 用圆心距半径或判别式判断交点 | [有课 78](https://ytao0869-source.github.io/mindlab/#chapter/78/free) | h.circleeq、h.linepos、j.quadzero | 待核
+math.h.circles | 直线和圆的方程 · 据圆心距与两半径判位置 | [有课 79](https://ytao0869-source.github.io/mindlab/#chapter/79/free) | h.circleeq、j.circle | 待核
+math.h.ellipse | 圆锥曲线的方程 · 从焦点定义建立标准方程求基本量 | [有课 80](https://ytao0869-source.github.io/mindlab/#chapter/80/free) | h.circleeq、j.radcalc | 待核
+math.h.hyperbola | 圆锥曲线的方程 · 由定义建立标准方程求渐近线离心率 | [有课 81](https://ytao0869-source.github.io/mindlab/#chapter/81/free) | h.ellipse、h.lineeq | 待核
+math.h.parabola | 圆锥曲线的方程 · 由焦点准线条件确定标准方程方向 | [有课 82](https://ytao0869-source.github.io/mindlab/#chapter/82/free) | h.linepos、j.quadgraph | 待核
+math.h.conicline | 圆锥曲线的方程 · 用消元判别式及根系数处理交点弦长 | [有课 83](https://ytao0869-source.github.io/mindlab/#chapter/83/free) | h.ellipse、h.hyperbola、h.parabola、j.vieta | 待核
+math.h.conicparam | 圆锥曲线的方程 · 把几何量约束转成参数方程并验范围 | [有课 84](https://ytao0869-source.github.io/mindlab/#chapter/84/free) | h.conicline、h.amgm | 待核
+math.h.seq | 数列 · 区分通项递推及数列项数索引 | [有课 85](https://ytao0869-source.github.io/mindlab/#chapter/85/free) | h.function、j.expr | 高中25·主题
+math.h.arith | 数列 · 由通项与前项和计算参数 | [有课 86](https://ytao0869-source.github.io/mindlab/#chapter/86/free) | h.seq、j.syselim | 高中25·主题
+math.h.geom | 数列 · 用通项与前项和分析等比数列 | [有课 87](https://ytao0869-source.github.io/mindlab/#chapter/87/free) | h.seq、h.exponent | 高中25·主题
+math.h.sumseq | 数列 · 辨认拆项错位相减的适用结构并求和 | [有课 88](https://ytao0869-source.github.io/mindlab/#chapter/88/free) | h.arith、h.geom、b.expression | 待核
+math.h.recur | 数列 · 由前项关系构造辅助数列求通项 | [有课 89](https://ytao0869-source.github.io/mindlab/#chapter/89/free) | h.arith、h.geom | 待核
+math.h.derivdef | 一元函数的导数及其应用 · 由变化率理解某点的导数和切线斜率 | [有课 90](https://ytao0869-source.github.io/mindlab/#chapter/90/free) | h.monotone、h.lineslope | 待核
+math.h.derivcalc | 一元函数的导数及其应用 · 按常见函数及四则复合规则求导 | [有课 91](https://ytao0869-source.github.io/mindlab/#chapter/91/free) | h.derivdef、h.expfunc、h.logfunc、h.trigdef | 待核
+math.h.derivmono | 一元函数的导数及其应用 · 根据导函数符号划分原函数增减区间 | [有课 92](https://ytao0869-source.github.io/mindlab/#chapter/92/free) | h.derivcalc、h.monotone、b.sign | 待核
+math.h.derivopt | 一元函数的导数及其应用 · 检查临界点定义域端点求最值 | [有课 93](https://ytao0869-source.github.io/mindlab/#chapter/93/free) | h.derivmono、h.range | 待核
+math.h.derivparam | 一元函数的导数及其应用 · 结合导数符号零点及参数分类讨论 | [有课 94](https://ytao0869-source.github.io/mindlab/#chapter/94/free) | h.derivopt、h.zero | 待核
+math.h.count | 计数原理 · 判断互斥分类与连续分步并算方案数 | [有课 95](https://ytao0869-source.github.io/mindlab/#chapter/95/free) | j.tree、h.sample | 待核
+math.h.perm | 计数原理 · 顺序影响结果时计算排列数 | [有课 96](https://ytao0869-source.github.io/mindlab/#chapter/96/free) | h.count | 待核
+math.h.comb | 计数原理 · 不要求顺序时计算组合数 | [有课 97](https://ytao0869-source.github.io/mindlab/#chapter/97/free) | h.perm、h.count | 待核
+math.h.binom | 计数原理 · 求二项展开式中指定项系数 | [有课 98](https://ytao0869-source.github.io/mindlab/#chapter/98/free) | h.comb、j.explaw | 待核
+math.h.conditional | 随机变量及其分布 · 在给定事件发生条件下算概率 | [有课 99](https://ytao0869-source.github.io/mindlab/#chapter/99/free) | h.ind、h.classic | 待核
+math.h.totalprob | 随机变量及其分布 · 按互斥完备事件划分求总体概率 | [有课 100](https://ytao0869-source.github.io/mindlab/#chapter/100/free) | h.conditional、h.count | 待核
+math.h.rv | 随机变量及其分布 · 列离散分布及检验概率和 | [有课 101](https://ytao0869-source.github.io/mindlab/#chapter/101/free) | h.classic、h.comb | 待核
+math.h.expect | 随机变量及其分布 · 算离散分布均值方差并解释 | [有课 102](https://ytao0869-source.github.io/mindlab/#chapter/102/free) | h.rv、j.var | 待核
+math.h.binomial | 随机变量及其分布 · 检查独立重复试验条件并算概率 | [有课 103](https://ytao0869-source.github.io/mindlab/#chapter/103/free) | h.rv、h.ind、h.comb | 待核
+math.h.hypergeom | 随机变量及其分布 · 对不放回抽样用组合计数建立分布 | [有课 104](https://ytao0869-source.github.io/mindlab/#chapter/104/free) | h.rv、h.comb | 待核
+math.h.normaldist | 随机变量及其分布 · 读懂正态密度曲线并比较区间概率 | [有课 105](https://ytao0869-source.github.io/mindlab/#chapter/105/free) | h.expect、h.hist | 待核
+math.h.correlation | 成对数据的统计分析 · 用散点图判关系方向及相关程度 | [有课 106](https://ytao0869-source.github.io/mindlab/#chapter/106/free) | h.est、j.graph | 待核
+math.h.regression | 成对数据的统计分析 · 解释回归直线参数并作有限范围预测 | [有课 107](https://ytao0869-source.github.io/mindlab/#chapter/107/free) | h.correlation、j.fitline | 待核
+math.h.independtest | 成对数据的统计分析 · 解释列联表与独立性检验结论 | [有课 108](https://ytao0869-source.github.io/mindlab/#chapter/108/free) | h.classic、h.est | 待核
+
+### 高考综合
+
+ID | 章节与能力 | 课堂 | 直接先修 | 核实范围
+---|---|---|---|---
+math.g.mixfunction | 函数与方程不等式 · 综合单调奇偶分段与零点求未知条件 | [有课 109](https://ytao0869-source.github.io/mindlab/#chapter/109/free) | h.parity、h.piecewise、h.zero、h.logfunc | 待核
+math.g.mixderiv | 函数与方程不等式 · 将不等式转化成函数最值或单调性命题 | [有课 110](https://ytao0869-source.github.io/mindlab/#chapter/110/free) | h.derivopt、h.derivparam、h.amgm | 待核
+math.g.parameter | 函数与方程不等式 · 借参数临界值与图象划分可行解 | [有课 111](https://ytao0869-source.github.io/mindlab/#chapter/111/free) | h.derivparam、h.quadineq、b.sign | 待核
+math.g.trigvec | 几何与代数 · 联结向量数量积及三角恒等式求边角 | [有课 112](https://ytao0869-source.github.io/mindlab/#chapter/112/free) | h.doubleangle、h.dot、h.cosine | 待核
+math.g.spatial | 几何与代数 · 先证位置关系再用向量计算角距 | [有课 113](https://ytao0869-source.github.io/mindlab/#chapter/113/free) | h.parallel3、h.perp3、h.spaceangle、h.spacedist | 待核
+math.g.conic | 几何与代数 · 从弦长面积或定值条件构造参数关系 | [有课 114](https://ytao0869-source.github.io/mindlab/#chapter/114/free) | h.conicparam、h.conicline、h.amgm | 待核
+math.g.seq | 几何与代数 · 联合递推求和与不等式讨论项的范围 | [有课 115](https://ytao0869-source.github.io/mindlab/#chapter/115/free) | h.recur、h.sumseq、h.quadineq | 待核
+math.g.prob | 统计概率与建模 · 建立事件分类与分布列并计算期望 | [有课 116](https://ytao0869-source.github.io/mindlab/#chapter/116/free) | h.totalprob、h.binomial、h.hypergeom、h.expect | 待核
+math.g.data | 统计概率与建模 · 解释抽样局限比较统计量并选择拟合模型 | [有课 117](https://ytao0869-source.github.io/mindlab/#chapter/117/free) | h.est、h.regression、h.independtest | 待核
+math.g.model | 统计概率与建模 · 定义变量建模求解并用条件检验结论 | [有课 118](https://ytao0869-source.github.io/mindlab/#chapter/118/free) | h.expmodel、h.trigmodel、h.solidcalc、h.est | 待核
