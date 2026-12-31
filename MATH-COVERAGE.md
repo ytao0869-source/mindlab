@@ -2,7 +2,7 @@
 
 基线 [66f685e](https://github.com/ytao0869-source/mindlab/tree/66f685e) 的 219 个能力节点和 444 条直接先修边，逐 ID 检查无断链、无环。按能进入课堂、做例题、操作实验并交独立卷的标准计数。目录中的 course_status、review_status 与课堂代码分离，短讲、筛查题、外链、实验室和 AI 缓存均不单算一课。
 
-现有 217 个独立课堂（868 道独立题），2 个映射，覆盖 219/219。当前目录缺 0 个，小学 0、初中 0，其中 0 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
+原目录 219 项对应 217 节独立课与 2 条共享映射。扩充 22 节后，当前有 239 节独立互动课堂，956 道独立题，241 个可进入课堂的能力目标，491 条直接先修边。按课堂去重后为小学必要基础 42、初中 91、初高中衔接 4、高中必修 50、高中选择性必修 42、高考综合 10。本表统计工程内的课堂，不把课标中尚未拆解的内容算成已覆盖。
 
 ## 判定与局限
 
@@ -15,8 +15,65 @@
 1. 教育部[义教通知](https://www.moe.gov.cn/srcsite/A26/s8001/202204/t20220420_619921.html)和[2022 数学原版](https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582346895190.pdf)第四学段含反比例函数、统计和作图。[高中 2017 年版 2020 修订通知](https://www.moe.gov.cn/srcsite/A26/s8001/202006/t20200603_462199.html)作历史参照。
 2. 义教 2022 年版 2025 年修订，[项目所列青浦索引](https://fxzx.qpedu.cn/jhzx/kcjs/kcbz/511597.htm)详情未能直接打开，另查[转载 PDF](https://tiesto-math.com/standard-2025.pdf)。第一学段数与运算涉及万以内数位比较和整数四则，第三学段有分数小数混合运算，第四学段涉及有理数、根式、乘法公式、作图及统计。转载本未与部发原件逐页比对。
 3. 高中 2017 年版 2025 年修订，[学校附件目录](https://www.scmlzx.cn/news/202511/497838942620618752.html)、[培训](https://xbzprtjcyj.swu.edu.cn/info/1077/1335.htm)和[学校转载 PDF](https://www.scmlzx.net/uploadfile/2025/1110/%EF%BC%883%EF%BC%89%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E6%95%B0%E5%AD%A6%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%E6%97%A5%E5%B8%B8%E4%BF%AE%E8%AE%A2%E7%89%88%EF%BC%882017%E5%B9%B4%E7%89%882025%E5%B9%B4%E4%BF%AE%E8%AE%A2%EF%BC%89.pdf)，抽查函数与选择性必修数列。带星号的数学归纳法需另核适用要求。高考综合与初高中衔接是本项目编组。
-4. 小学[人教 2024 一上公开目录索引](https://www.51jiaoxi.com/sx/tb_b3002391/p6/)可核 5 以内数、11 至 20，不能代替全六年级。[人教社 2024 初中新教材说明](https://www.pep.com.cn/xw/zt/hd/12/xjcjs/cz/202408/t20240826_1994351.html)说明函数分章、数据分组和四分位数。[旧九下目录](https://www.pep.com.cn/products/jc/czjks/201602/t20160228_1258442.shtml)有投影与视图，现行位置待核。[高中 2019 目录汇编](https://mathhand.com/chinese/science/mathematics/高中教科书数学目录.pdf)核第一册集合、逻辑、不等式、函数章节，属第三方。项目 14 条来源中的高校附件未能核实逐册版本或授权，不复制教材题文。
-5. 219 以外另列候补。小学第一学段实物与立体图形辨识、面与平面图形对应，初中尺规作角平分线、中垂线、过点作垂线和平行线、按给定条件作三角形、角平分线性质与逆向判定均有 2025 转载文本依据，目录缺专门目标。四分位数与箱线图关系须并入数据分布教学或另补。投影与视图先对照新版。综合实践、各年级细目、选修及地区差异仍待核，不将这些未知数计入本表缺课数。
+4. 小学[人教 2024 一上公开目录索引](https://www.51jiaoxi.com/sx/tb_b3002391/p6/)可核 5 以内数、11 至 20，不能代替全六年级。[人教社 2024 初中新教材说明](https://www.pep.com.cn/xw/zt/hd/12/xjcjs/cz/202408/t20240826_1994351.html)说明函数分章、数据分组和四分位数。[旧九下目录](https://www.pep.com.cn/products/jc/czjks/201602/t20160228_1258442.shtml)有投影与视图，现行位置待核。[高中 2019 目录汇编](https://mathhand.com/chinese/science/mathematics/高中教科书数学目录.pdf)核两册必修与三册选择性必修章名，属第三方。项目 14 条来源中的高校附件未能核实逐册版本或授权，不复制教材题文。
+## 课标与分册交叉核查
+
+核的是“能力目标在什么来源出现、现有课堂是否真正练到”。有课不等于每一节教材、每条学业质量要求或每项实践活动均已验收。带星内容、选修、地方卷和不同版本分册不自动设为必学。新课为原创练习，课标和目录仅作目标索引，source_ids 指向项目已有来源，review_status 仍为 pending_review。
+
+义教对照教育部 2022 通知与数学原版，并据 2025 修订转载本核第一至第四学段。高中对照 2017 年版 2020 修订通知和 2025 修订学校附件。公开转载本可查到正文，未核对两部 2025 版的部发原件。2025 义教第四学段仍明确要求按条件求反比例函数、研究图象和解决情境问题，对应 j.inverse、j.inversegraph、j.inversemodel，已更新旧表的待核标志。第四学段也明确包括三视图和展开图。教材分册调动不等于课标取消。
+
+[小学分年级目录](https://11aike.com/textbooks/pep/)是独立教学站的滚动索引，取得一至三年级上下册与四至六年级上册。另查[四下 2023 目录](https://www.haoduoyun.cc/book/rjb/math/sx4x/104.shtml)、[五下单元](https://www.jyeoo.com/resource/tb/44/72256/1)、[六下单元](https://www.51jiaoxi.com/sx/tb_b3818/p3/)。后三册只作主题交叉核查，不混称同一新版。课程按学段分组，下面列举抽查落点，具体年级、课次和练习量仍须对照使用地课本。
+
+范围 | 查到的代表性主题和工程落点 | 仍需核实
+---|---|---
+一上、一下 | 20 以内、100 以内数与加减，立体与平面图形。见 p.place、p.addsub、p.figures | 凑十、破十的分层操作
+二上、二下 | 表内乘除、有余数除法、万以内数、分类。见 p.multiply、p.divide、p.collect | 乘法口诀与多位退位笔算深度
+三上、三下 | 线角、长度、分数、小数、面积、观察物体。见 p.angle、p.unit、p.fraction、p.decimal、p.area | 多方向观察与亲手测量
+四上、四下 | 万以上数、运算律、统计图及小数。见 p.bignum、p.estimate、p.laws、p.chart | 多位数笔算，旧版数学广角与新版编排差异
+五上、五下 | 小数乘除、多边形、分数与体积、折线图。见 p.decimalcalc、p.area、p.fracadd、p.volume、p.chart | 展开与折叠实作、找次品等版本专题
+六上、六下 | 分数乘除、圆、百分数、位置、比例尺、负数、圆柱与圆锥。负数情境可直接选 j.signed，不能将它另计一节 | 小学入口的衔接、百分数实际问题与跨学科任务
+七上、七下 | 有理数、整式、方程组、坐标、平行线和统计。见 j.ratadd、j.bracket、j.sys、j.coord、j.parallel | 分章变动、证明书写与动手作图
+八上、八下 | 全等、轴对称、分式、四边形、函数与数据。见 j.congruent、j.sym、j.rationalexpr、j.function、j.quartile、j.box、j.cluster | 新旧版分册变动及软件统计口径
+九上、九下 | 二次方程、二次及反比例函数、圆、相似、三角比、概率、投影与展开。见 j.quadeq、j.inverse、j.circle、j.simprove、j.trigratio、j.projection、j.net | 变换设计、综合证明与地方教材次序
+必修第一册 | 集合逻辑、二次不等式、函数、指数对数、三角函数。原 h.zero 练零点和相邻整数定位，新 h.bisect 练停机与误差 | 编程框图与实际建模报告
+必修第二册 | 向量、复数、立体、统计、概率。原 h.est 练均值与比例，新 h.percentile 练百分位阈值 | 三维绘图实践、探究项目
+选择性必修第一册 | 空间向量、直线与圆、圆锥曲线。见 h.vec3 至 h.conicparam | 多解证明、动点轨迹和参数边界
+选择性必修第二册 | 数列、导数。h.derivcalc 之外补 h.composite，限定内层一次函数 | 数学归纳法带星，另核适用范围
+选择性必修第三册 | 计数、随机变量与分布、成对数据。h.regression 之外补 h.leastsq | 贝叶斯公式带星；软件分析、估计合理性
+初高与高考衔接 | 原有 b.* 四课、g.* 十课，含函数导数、向量、解析几何、数列、空间、概率统计、建模 | 综合题分步表达、卷型及评分；不能据此推断 2028 命题
+
+初中参考[旧六册目录](https://www.renjiaoshe.com/chuzhongshuxue.html)、[人教社换版介绍](https://www.pep.com.cn/xw/zt/hd/12/xjcjs/cz/202408/t20240826_1994351.html)及[新版八下公开索引](https://www.51jiaoxi.com/sx/tb_b3002635/p3/)。旧索引将第二十二、二十六章都列为二次函数，故不按该章号判缺课。出版社说明确认拆分函数章节、增加四分位数和分组。尚未取得全六册最新官方逐课目录。高中分册依据上述 2019 A 版目录汇编核对必修第 1—10 章和选择性必修第 1—8 章，仅确认章级对应。另阅[2026 全国卷评析](https://www.eol.cn/kaoshi/gaokao/gkst/202606/t20260607_2742314.shtml)作多种解法与迁移的检查线索，不作为未来考纲。
+
+## 目录扩充索引
+
+每节含三例六步、一项可操作验证、四道独立检测和交卷后分步解析。每课的一组迁移变式不计入独立题数。原 217 个地址继续使用，新增顺序只向后追加。以下列出新节点，原 219 条见下一节。
+
+
+
+课程 | ID | 能力 | 直接先修 | 课标范围
+---|---|---|---|---
+[218 认识立体和平面图形](https://ytao0869-source.github.io/mindlab/#chapter/218/free) | math.p.figures | 从实物辨认常见立体及平面图形，指出立体表面的形状 | 无 | 义教1—2年级 · 图形的认识
+[219 比例尺与图上距离](https://ytao0869-source.github.io/mindlab/#chapter/219/free) | math.p.scale | 按比例尺换算图上距离与实际距离 | p.ratio、p.unit | 义教5—6年级 · 图形的位置
+[220 角平分线与等距](https://ytao0869-source.github.io/mindlab/#chapter/220/free) | math.j.bisector | 利用到角两边的垂距判定角平分线并证明等距 | j.congruent、j.congprop、j.parallel | 义教第四学段 · 几何证明
+[221 尺规作角与平分角](https://ytao0869-source.github.io/mindlab/#chapter/221/free) | math.j.constructangle | 用等半径和等弦复制已知角并作角平分线 | j.bisector、j.circle | 义教第四学段 · 尺规作图
+[222 尺规作中垂线、垂线与平行线](https://ytao0869-source.github.io/mindlab/#chapter/222/free) | math.j.constructline | 利用等距作中垂线和过点垂线，再用两次垂直构造平行线 | j.sym、j.parallel、j.pyth | 义教第四学段 · 尺规作图
+[223 尺规作三角形](https://ytao0869-source.github.io/mindlab/#chapter/223/free) | math.j.constructtri | 用三边、两边及夹角、两角及夹边或底高等条件构造三角形 | j.congruent、j.constructline、j.constructangle、j.inscribed、j.pyth | 义教第四学段 · 尺规作图
+[224 投影与三视图](https://ytao0869-source.github.io/mindlab/#chapter/224/free) | math.j.projection | 辨析中心投影和平行投影，读画简单立体的主、左、俯视图 | p.figures、p.volume | 义教第四学段 · 投影与视图
+[225 直棱柱与圆锥展开图](https://ytao0869-source.github.io/mindlab/#chapter/225/free) | math.j.net | 按底面周长、侧棱和母线判断侧面展开图并还原模型 | j.projection、j.arcsector、j.pyth | 义教第四学段 · 投影与视图
+[226 读画箱线图](https://ytao0869-source.github.io/mindlab/#chapter/226/free) | math.j.box | 用五数概括读出中位数、四分位距，比较两组数据的集中与波动 | j.quartile、j.center | 义教第四学段 · 数据收集与描述
+[227 按组内离差平方和分类](https://ytao0869-source.github.io/mindlab/#chapter/227/free) | math.j.cluster | 按各组自己的平均数计算离差平方和，在给定分组中比较组内差异 | j.var、j.center | 义教第四学段 · 数据收集与描述
+[228 用二分法求方程近似解](https://ytao0869-source.github.io/mindlab/#chapter/228/free) | math.h.bisect | 检验连续性和异号条件，逐步缩小区间并估计近似解的误差 | h.zero、h.monotone | 高中必修 · 指数函数与对数函数
+[229 用样本估计百分位数](https://ytao0869-source.github.io/mindlab/#chapter/229/free) | math.h.percentile | 排序并按指定规则求样本百分位数，说明阈值及局限 | h.sampling、j.quartile、p.percent | 高中必修 · 统计
+[230 复合函数求导与变化率](https://ytao0869-source.github.io/mindlab/#chapter/230/free) | math.h.composite | 由两层变化率解释 f(ax＋b) 的导数并求切线斜率 | h.derivcalc、h.derivdef | 高中选择性必修 · 一元函数的导数及其应用
+[231 最小二乘法拟合直线](https://ytao0869-source.github.io/mindlab/#chapter/231/free) | math.h.leastsq | 由残差平方和比较拟合线，从样本求斜率截距，再检查预测 | h.regression、h.correlation、j.var | 高中选择性必修 · 成对数据的统计分析
+[232 认识人民币与找零](https://ytao0869-source.github.io/mindlab/#chapter/232/free) | math.p.money | 在购物中用元、角、分凑钱和核对找零 | p.place、p.addsub | 义教1—2年级 · 综合与实践
+[233 认钟表与经过时间](https://ytao0869-source.github.io/mindlab/#chapter/233/free) | math.p.clock | 结合指针读时间，跨整点算时长，理解时分秒 | p.addsub | 义教1—2年级 · 综合与实践
+[234 左右与东南西北](https://ytao0869-source.github.io/mindlab/#chapter/234/free) | math.p.direction | 从自己的朝向判断左右，再从不同物体描述相对方位 | 无 | 义教1—2年级 · 综合与实践
+[235 年月日与24时记时法](https://ytao0869-source.github.io/mindlab/#chapter/235/free) | math.p.calendar | 读日历，按月长跨月计数，用24时记时法算跨日时间 | p.clock、p.addsub | 义教3—4年级 · 综合与实践
+[236 克、千克与吨](https://ytao0869-source.github.io/mindlab/#chapter/236/free) | math.p.mass | 用秤比较质量，将大单位拆成小单位，利用等量替换作推断 | p.place、p.multiply | 义教3—4年级 · 综合与实践
+[237 认识万以上的数](https://ytao0869-source.github.io/mindlab/#chapter/237/free) | math.p.bignum | 从右每四位分级，读写含零的大数，比较位值和改写整万数 | p.place | 义教3—4年级 · 数与运算
+[238 近似数与估算](https://ytao0869-source.github.io/mindlab/#chapter/238/free) | math.p.estimate | 按指定位取近似数，按够不够、装不装得下选择估大或估小 | p.bignum、p.multiply | 义教3—4年级 · 数与运算
+[239 方向、距离与路线图](https://ytao0869-source.github.io/mindlab/#chapter/239/free) | math.p.bearing | 先选参照点，再根据偏角和距离定位并描述返回路线 | p.direction、p.angle、p.scale | 义教5—6年级 · 图形的位置
 
 ## 逐节点索引
 
@@ -107,9 +164,9 @@ math.j.linegraph | 一次函数 · 用两点绘制直线并判断性质 | [有�
 math.j.fitline | 一次函数 · 利用两个点解出一次函数参数 | [有课 155](https://ytao0869-source.github.io/mindlab/#chapter/155/free) | j.slope、j.intercept、j.sys | 待核
 math.j.linecross | 一次函数 · 用直线交点与代数方程理解解 | [有课 156](https://ytao0869-source.github.io/mindlab/#chapter/156/free) | j.fitline、j.syselim | 待核
 math.j.linemodel | 一次函数 · 用分段或线性关系比较计费方案 | [有课 160](https://ytao0869-source.github.io/mindlab/#chapter/160/free) | j.fitline、j.domain、j.ineqmodel | 待核
-math.j.inverse | 反比例函数 · 识别关系并确定比例系数 | [有课 157](https://ytao0869-source.github.io/mindlab/#chapter/157/free) | j.function、p.prop | 义教22·新版待核
-math.j.inversegraph | 反比例函数 · 判断象限分布与同支单调性 | [有课 158](https://ytao0869-source.github.io/mindlab/#chapter/158/free) | j.inverse、j.graph | 义教22·新版待核
-math.j.inversemodel | 反比例函数 · 由图表建立反比例关系并解释含义 | [有课 159](https://ytao0869-source.github.io/mindlab/#chapter/159/free) | j.inversegraph、j.domain | 义教22·新版待核
+math.j.inverse | 反比例函数 · 识别关系并确定比例系数 | [有课 157](https://ytao0869-source.github.io/mindlab/#chapter/157/free) | j.function、p.prop | 义教25·第四学段
+math.j.inversegraph | 反比例函数 · 判断象限分布与同支单调性 | [有课 158](https://ytao0869-source.github.io/mindlab/#chapter/158/free) | j.inverse、j.graph | 义教25·第四学段
+math.j.inversemodel | 反比例函数 · 由图表建立反比例关系并解释含义 | [有课 159](https://ytao0869-source.github.io/mindlab/#chapter/159/free) | j.inversegraph、j.domain | 义教25·第四学段
 math.j.quadgraph | 二次函数 · 由顶点式确定开口顶点对称轴 | [有课 18](https://ytao0869-source.github.io/mindlab/#chapter/18/free) | j.complete、j.graph | 待核
 math.j.quadzero | 二次函数 · 结合二次方程判断交点个数 | [有课 161](https://ytao0869-source.github.io/mindlab/#chapter/161/free) | j.quadgraph、j.formula | 待核
 math.j.quadfit | 二次函数 · 根据三个独立条件选择形式求参数 | [有课 162](https://ytao0869-source.github.io/mindlab/#chapter/162/free) | j.quadgraph、j.vieta | 待核
