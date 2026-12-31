@@ -2,7 +2,7 @@
 
 基线 [66f685e](https://github.com/ytao0869-source/mindlab/tree/66f685e) 的 219 个能力节点和 444 条直接先修边，逐 ID 检查无断链、无环。按能进入课堂、做例题、操作实验并交独立卷的标准计数。目录中的 course_status、review_status 与课堂代码分离，短讲、筛查题、外链、实验室和 AI 缓存均不单算一课。
 
-现有 156 个独立课堂（624 道独立题），2 个映射，覆盖 158/219。当前目录缺 61 个，小学 19、初中 42，其中 19 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
+现有 163 个独立课堂（652 道独立题），2 个映射，覆盖 165/219。当前目录缺 54 个，小学 19、初中 35，其中 16 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
 
 ## 判定与局限
 
@@ -106,14 +106,14 @@ math.j.intercept | 一次函数 · 求坐标轴交点并解释纵截距 | [有�
 math.j.linegraph | 一次函数 · 用两点绘制直线并判断性质 | [有课 154](https://ytao0869-source.github.io/mindlab/#chapter/154/free) | j.slope、j.intercept | 待核
 math.j.fitline | 一次函数 · 利用两个点解出一次函数参数 | [有课 155](https://ytao0869-source.github.io/mindlab/#chapter/155/free) | j.slope、j.intercept、j.sys | 待核
 math.j.linecross | 一次函数 · 用直线交点与代数方程理解解 | [有课 156](https://ytao0869-source.github.io/mindlab/#chapter/156/free) | j.fitline、j.syselim | 待核
-math.j.linemodel | 一次函数 · 用分段或线性关系比较计费方案 | 缺课 | j.fitline、j.domain、j.ineqmodel | 待核
-math.j.inverse | 反比例函数 · 识别关系并确定比例系数 | 缺课 | j.function、p.prop | 义教22·新版待核
-math.j.inversegraph | 反比例函数 · 判断象限分布与同支单调性 | ★ 缺课 | j.inverse、j.graph | 义教22·新版待核
-math.j.inversemodel | 反比例函数 · 由图表建立反比例关系并解释含义 | 缺课 | j.inversegraph、j.domain | 义教22·新版待核
+math.j.linemodel | 一次函数 · 用分段或线性关系比较计费方案 | [有课 160](https://ytao0869-source.github.io/mindlab/#chapter/160/free) | j.fitline、j.domain、j.ineqmodel | 待核
+math.j.inverse | 反比例函数 · 识别关系并确定比例系数 | [有课 157](https://ytao0869-source.github.io/mindlab/#chapter/157/free) | j.function、p.prop | 义教22·新版待核
+math.j.inversegraph | 反比例函数 · 判断象限分布与同支单调性 | [有课 158](https://ytao0869-source.github.io/mindlab/#chapter/158/free) | j.inverse、j.graph | 义教22·新版待核
+math.j.inversemodel | 反比例函数 · 由图表建立反比例关系并解释含义 | [有课 159](https://ytao0869-source.github.io/mindlab/#chapter/159/free) | j.inversegraph、j.domain | 义教22·新版待核
 math.j.quadgraph | 二次函数 · 由顶点式确定开口顶点对称轴 | [有课 18](https://ytao0869-source.github.io/mindlab/#chapter/18/free) | j.complete、j.graph | 待核
-math.j.quadzero | 二次函数 · 结合二次方程判断交点个数 | ★ 缺课 | j.quadgraph、j.formula | 待核
-math.j.quadfit | 二次函数 · 根据三个独立条件选择形式求参数 | 缺课 | j.quadgraph、j.vieta | 待核
-math.j.quadopt | 二次函数 · 在规定范围求最值 | ★ 缺课 | j.quadfit、j.domain | 待核
+math.j.quadzero | 二次函数 · 结合二次方程判断交点个数 | [有课 161](https://ytao0869-source.github.io/mindlab/#chapter/161/free) | j.quadgraph、j.formula | 待核
+math.j.quadfit | 二次函数 · 根据三个独立条件选择形式求参数 | [有课 162](https://ytao0869-source.github.io/mindlab/#chapter/162/free) | j.quadgraph、j.vieta | 待核
+math.j.quadopt | 二次函数 · 在规定范围求最值 | [有课 163](https://ytao0869-source.github.io/mindlab/#chapter/163/free) | j.quadfit、j.domain | 待核
 math.j.segment | 几何基础 · 辨别直线射线线段并计算角的和差 | 缺课 | p.angle、p.perim | 待核
 math.j.parallel | 几何基础 · 运用对顶角邻补角及平行线性质求角 | ★ 缺课 | j.segment | 待核
 math.j.proof | 几何基础 · 区分已知与结论并写清依据及逻辑链 | ★ 缺课 | j.parallel | 待核
