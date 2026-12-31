@@ -2,7 +2,7 @@
 
 基线 [66f685e](https://github.com/ytao0869-source/mindlab/tree/66f685e) 的 219 个能力节点和 444 条直接先修边，逐 ID 检查无断链、无环。按能进入课堂、做例题、操作实验并交独立卷的标准计数。目录中的 course_status、review_status 与课堂代码分离，短讲、筛查题、外链、实验室和 AI 缓存均不单算一课。
 
-现有 197 个独立课堂（788 道独立题），2 个映射，覆盖 199/219。当前目录缺 20 个，小学 4、初中 16，其中 9 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
+现有 204 个独立课堂（816 道独立题），2 个映射，覆盖 206/219。当前目录缺 13 个，小学 4、初中 9，其中 6 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
 
 ## 判定与局限
 
@@ -131,13 +131,13 @@ math.j.simarea | 图形的变化 · 根据相似比计算面积比与测量量 |
 math.j.polygon | 四边形 · 通过分三角形推导运用内外角和 | [有课 195](https://ytao0869-source.github.io/mindlab/#chapter/195/free) | j.triangle | 待核
 math.j.para | 四边形 · 运用性质和判定证明或求量 | [有课 196](https://ytao0869-source.github.io/mindlab/#chapter/196/free) | j.polygon、j.congruent | 待核
 math.j.specialquad | 四边形 · 辨认特殊四边形条件并用对角线性质 | [有课 197](https://ytao0869-source.github.io/mindlab/#chapter/197/free) | j.para | 待核
-math.j.circle | 圆 · 辨别圆心角弧弦与相关对称性质 | ★ 缺课 | p.circle、j.congprop | 待核
-math.j.inscribed | 圆 · 同弧圆周角及直径所对角求量 | 缺课 | j.circle、j.triangle | 待核
-math.j.tangent | 圆 · 利用半径垂直切线的性质与判定 | 缺课 | j.circle、j.pythrev | 待核
-math.j.arcsector | 圆 · 由圆心角计算弧长扇形面积 | ★ 缺课 | j.circle、p.circle、p.percent | 待核
-math.j.trigratio | 锐角三角函数 · 按所选锐角辨认对邻斜边并求比值 | ★ 缺课 | j.pyth、p.ratio | 待核
-math.j.specialangle | 锐角三角函数 · 由特殊直角三角形推得三角比并计算 | 缺课 | j.trigratio、j.radcalc | 待核
-math.j.solve_rt | 锐角三角函数 · 根据边角条件求未知量并应用测量 | 缺课 | j.specialangle、j.simarea | 待核
+math.j.circle | 圆 · 辨别圆心角弧弦与相关对称性质 | [有课 198](https://ytao0869-source.github.io/mindlab/#chapter/198/free) | p.circle、j.congprop | 待核
+math.j.inscribed | 圆 · 同弧圆周角及直径所对角求量 | [有课 199](https://ytao0869-source.github.io/mindlab/#chapter/199/free) | j.circle、j.triangle | 待核
+math.j.tangent | 圆 · 利用半径垂直切线的性质与判定 | [有课 200](https://ytao0869-source.github.io/mindlab/#chapter/200/free) | j.circle、j.pythrev | 待核
+math.j.arcsector | 圆 · 由圆心角计算弧长扇形面积 | [有课 201](https://ytao0869-source.github.io/mindlab/#chapter/201/free) | j.circle、p.circle、p.percent | 待核
+math.j.trigratio | 锐角三角函数 · 按所选锐角辨认对邻斜边并求比值 | [有课 202](https://ytao0869-source.github.io/mindlab/#chapter/202/free) | j.pyth、p.ratio | 待核
+math.j.specialangle | 锐角三角函数 · 由特殊直角三角形推得三角比并计算 | [有课 203](https://ytao0869-source.github.io/mindlab/#chapter/203/free) | j.trigratio、j.radcalc | 待核
+math.j.solve_rt | 锐角三角函数 · 根据边角条件求未知量并应用测量 | [有课 204](https://ytao0869-source.github.io/mindlab/#chapter/204/free) | j.specialangle、j.simarea | 待核
 math.j.sample | 数据收集与描述 · 辨别调查方式并选择合理样本 | ★ 缺课 | p.collect | 待核
 math.j.freq | 数据收集与描述 · 对数据分组并计算频数频率 | ★ 缺课 | j.sample、p.percent | 人教24·章级
 math.j.statgraph | 数据收集与描述 · 选择适合数据类型的图表并解读 | ★ 缺课 | j.freq、p.chart | 待核
