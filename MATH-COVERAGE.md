@@ -2,7 +2,7 @@
 
 基线 [66f685e](https://github.com/ytao0869-source/mindlab/tree/66f685e) 的 219 个能力节点和 444 条直接先修边，逐 ID 检查无断链、无环。按能进入课堂、做例题、操作实验并交独立卷的标准计数。目录中的 course_status、review_status 与课堂代码分离，短讲、筛查题、外链、实验室和 AI 缓存均不单算一课。
 
-现有 175 个独立课堂（700 道独立题），2 个映射，覆盖 177/219。当前目录缺 42 个，小学 10、初中 32，其中 14 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
+现有 181 个独立课堂（724 道独立题），2 个映射，覆盖 183/219。当前目录缺 36 个，小学 4、初中 32，其中 12 个是衔接、高中或综合课的直接先修。原 118 个课堂序号不变。新增文件 math-foundations.js 只在末尾追加。映射共享课堂记录，不额外计一次通过。
 
 ## 判定与局限
 
@@ -47,12 +47,12 @@ math.p.unit | 数量关系 · 转换长度面积体积时间常见单位 | [有�
 math.p.word | 数量关系 · 画线段图建立总量单价速度等数量关系 | [有课 171](https://ytao0869-source.github.io/mindlab/#chapter/171/free) | p.order、p.unit | 待核
 math.p.symbol | 数量关系 · 用字母表达数量关系和运算规律 | [有课 172](https://ytao0869-source.github.io/mindlab/#chapter/172/free) | p.laws、p.word | 待核
 math.p.eq | 数量关系 · 用等式性质求未知量并验算 | [有课 173](https://ytao0869-source.github.io/mindlab/#chapter/173/free) | p.symbol、p.fracmul | 待核
-math.p.angle | 图形与几何 · 借助量角器辨别角并测量角度 | 缺课 | p.unit | 待核
-math.p.perim | 图形与几何 · 计算多边形周长并解释计量单位 | 缺课 | p.angle、p.addsub | 待核
-math.p.area | 图形与几何 · 借助割补推导矩形三角形平行四边形梯形面积 | 缺课 | p.perim、p.fracmul | 待核
-math.p.circle | 图形与几何 · 辨别直径半径并计算简单圆周长和面积 | ★ 缺课 | p.area、p.decimalcalc | 待核
-math.p.volume | 图形与几何 · 计算长方体正方体圆柱的表面积和体积 | ★ 缺课 | p.area、p.circle | 待核
-math.p.motion | 图形与几何 · 识别轴对称平移旋转及其不变量 | 缺课 | p.angle、p.perim | 待核
+math.p.angle | 图形与几何 · 借助量角器辨别角并测量角度 | [有课 176](https://ytao0869-source.github.io/mindlab/#chapter/176/free) | p.unit | 待核
+math.p.perim | 图形与几何 · 计算多边形周长并解释计量单位 | [有课 177](https://ytao0869-source.github.io/mindlab/#chapter/177/free) | p.angle、p.addsub | 待核
+math.p.area | 图形与几何 · 借助割补推导矩形三角形平行四边形梯形面积 | [有课 178](https://ytao0869-source.github.io/mindlab/#chapter/178/free) | p.perim、p.fracmul | 待核
+math.p.circle | 图形与几何 · 辨别直径半径并计算简单圆周长和面积 | [有课 179](https://ytao0869-source.github.io/mindlab/#chapter/179/free) | p.area、p.decimalcalc | 待核
+math.p.volume | 图形与几何 · 计算长方体正方体圆柱的表面积和体积 | [有课 180](https://ytao0869-source.github.io/mindlab/#chapter/180/free) | p.area、p.circle | 待核
+math.p.motion | 图形与几何 · 识别轴对称平移旋转及其不变量 | [有课 181](https://ytao0869-source.github.io/mindlab/#chapter/181/free) | p.angle、p.perim | 待核
 math.p.coord | 图形与几何 · 用有序数对在网格上定位 | [有课 147](https://ytao0869-source.github.io/mindlab/#chapter/147/free) | p.place、p.motion | 待核
 math.p.collect | 统计与概率 · 分类并将数据填写到统计表 | 缺课 | p.place | 待核
 math.p.chart | 统计与概率 · 由条形折线扇形图提取并比较数据 | 缺课 | p.collect、p.percent | 待核
