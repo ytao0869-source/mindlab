@@ -92,6 +92,14 @@ function verify(){
     // 278–282
     [0,6-4,8-3+1,4+5-1],[6,200,12-4,3*30+16-100],
     [7,4,1-2/7-3/7,1-.3-.2],[4*10000,.8*100,250*120/10000,(60-12)/8],[5,1/4,3,-1],
+    [1+1+1,1+1,3+4-2-1,(8-5)-(3-2)], // math.p.sortby
+    [12-3,12-10+2,12-3,8+3], // math.p.clockdir
+    [3*(-5),2+3,2*(-4)+(-5)*(-3),6*8], // math.j.polymul
+    [(4*3+2*6)/6,(92+80*3)/4,(12*15+8*25)/20,3*(8-4)/(10-8)], // math.j.weighted
+    [360*15/45,360*15/100,360*(2+3)/(2+3+4),132*24/(360-84-132)], // math.j.pie
+    [-4+2,2-(-5),Math.hypot(-4-1,-10-2),2+Math.sqrt(25-9)], // math.h.complexplane
+    [18-5,31,7,50-12], // math.h.randomdraw
+    [7*(8-5),Math.log2(32/8),[1,2,3,4,5,6].find(n=>2**n>4*n+8),(2**8-2**4)/Math.log2(8/4)], // math.h.growthcmp
   ]
   // Addresses are permanent. Only append to this list.
   const expectedIds=[
@@ -142,6 +150,14 @@ function verify(){
     "math.p.discount", "math.p.wrap", "math.p.cone", "math.j.precision", "math.j.transversals", "math.j.golden",
     "math.h.tangraph", "math.h.tanadd", "math.h.prod", "math.h.half", "math.h.proj", "math.h.limitroots",
     "math.h.quotient", "math.p.count", "math.p.length", "math.p.parts", "math.p.land", "math.h.derivtable",
+    "math.p.sortby",
+    "math.p.clockdir",
+    "math.j.polymul",
+    "math.j.weighted",
+    "math.j.pie",
+    "math.h.complexplane",
+    "math.h.randomdraw",
+    "math.h.growthcmp",
   ]
   let count=0,variants=0,states=0
   const byStage={}
@@ -179,6 +195,24 @@ function verify(){
   }
   for(const [alias,id] of [["j.syselim","j.sys"],["j.quadfactor","j.quadeq"]])
     ensure(chId("math."+alias)===chId("math."+id),alias+" shared lesson")
+  // Concrete target sets, guided steps and independent transfer checks for lessons from 283 on.
+  const added=[
+    ["按形状",[2,1,2,3,5,4],k=>k+1+3],
+    ["朝南",[3,6,3,6,3,11],k=>k+1<=6?k+7:k-5],
+    [4,[3,6,-3,-1,8,11],k=>5-(k+1)],
+    [7,[12,3,32,86,540,90],k=>((50+3*k)*2+(65+3*k)*4)/6],
+    [216,[10,90,72,198,40,180],k=>360*(k+7)/60],
+    [4,[-1,3,-4,3,6,10],k=>4-(-k-2)],
+    [6,[23,20,19,6,12,4],k=>14+k],
+    [4,[3,8,2,16,4,5],k=>k%4+1]
+  ]
+  for(const [j,[target,steps,transfer]] of added.entries()){
+    const c=CHLessons[j+282], [goal,values,lab]=c.lab
+    ensure(goal&&values.includes(target)&&values.every(v=>lab(v)[0]===(v===target)),c.id+" lab target")
+    const answers=c.examples.flatMap(r=>[r[2],r[5]])
+    ensure(steps.every((x,k)=>x===Number(answers[k])),c.id+" guided answers")
+    ensure(mlTransferPool(c.id).every((q,k)=>aqGrade(q,String(transfer(k)))),c.id+" transfer answers")
+  }
   const state=app.hmLoad(), paper=app.hmItems(state.screen)
   state.screen.done=true
   state.screen.answers=Object.fromEntries(paper.map(q=>[q.id,{status:"right"}]))
