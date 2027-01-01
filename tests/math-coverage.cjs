@@ -50,7 +50,229 @@ function verify(){
   }
   for(const id of Go.keys())visit(id)
   // Independent checks by chapter number. Do not derive these from the question bank.
+  // Choice keys are zero-based. Check the actual option text too in case options move.
+  const expectedChoices=[
+    ["蓝∈C"], ["{2}⊆M"], ["{3}",null,null,"{3,6}"],
+    ["Q是P的必要条件","充分不必要","−3"], ["至少一个",null,"所有实数x都有x²<5"]
+  ]
   const groups=[
+    [1,new Set([6,8,6,8,9]).size,1-(-4),5], // 1 h.set
+    [1,1,2**3-1,2**2], // 2 h.setrel
+    [1,5-2,12+9-17,2], // 3 h.setops
+    [1,2,3,0], // 4 h.logic
+    [2,2,0,3], // 5 h.quant
+    [(2+4)/9,7/10-1/5,1/6+3/8,1-2/7-1/3], // 6 p.fracadd
+    [-9+12,-2-6,4+7-13,5-9+8], // 7 j.ratadd
+    [(-5)**2,-(6**2),(-1)**7+2**3,(-3)**3+2*(-3)**2], // 8 j.power
+    [5+7,-8,3*(2*7-4)-5*7,2-3*(1-2)], // 9 j.bracket
+    [8+3,15/(-3),10/(4-2),(20-2)/3], // 10 j.lineq
+    [2+3-1,-7,(3-13)/5+1,(8+1)/(5-2)], // 11 j.ineq
+    [6-2-1,0,3-(-2),3+4+5+6], // 12 j.ineqsys
+    [(8+2)/2,11-4,19-8*2,11-(14-11)], // 13 j.sys
+    [4,Math.sqrt(81),Math.sqrt(20/5),50**2-1], // 14 j.factor
+    [9,-5,4*2-1,0], // 15 j.rationaleq
+    [-Math.sqrt(64),1,-7,(Math.sqrt(121)-1)/2], // 16 j.quadeq
+    [2/4,0,(10+2)/(3+1),7-2*(5-1)], // 17 j.slope
+    [-5,12,2*3**2-3,2*3+2], // 18 j.quadgraph
+    [Math.hypot(9,12),Math.sqrt(25-16),Math.hypot(24,7),10*Math.sqrt(26**2-100)/2], // 19 j.pyth
+    [7,9,6-1,3+2+1], // 20 j.domain
+    [1/6,4/8,2/6,1-1/4], // 21 j.listprob
+    [8/4,1,(4-6)/-2,2], // 22 b.expression
+    [8,2*(2-5),4+1+1,0], // 23 b.sign
+    [9,2,2,1+3], // 24 b.graph
+    [0,(9-1)/2,3,1], // 25 b.proof
+    [6,-2*3,(5-17)/4,-6-1], // 26 h.ineqprop
+    [3,5,4-2-1,-1+0+1+2+3], // 27 h.quadineq
+    [(8/2)**2,2*Math.sqrt(25),Math.sqrt(49),5+4/5], // 28 h.amgm
+    [4*3-2,1+4,(2+3)**2-1,11-2*2], // 29 h.function
+    [-9,12/3,2*3+1,6-1], // 30 h.dom
+    [4,3,(3+2)**2,2*3**2], // 31 h.range
+    [3*2,1+2,(4-6)**2,2-2/8], // 32 h.monotone
+    [9,3,2*6,0], // 33 h.parity
+    [2**5,Math.sqrt(16),(-2)**(-3),Math.sqrt(25)], // 34 h.power
+    [4,3**2,2+2*3,2], // 35 h.piecewise
+    [1,1/5,Math.cbrt(125)**2,1/3**3], // 36 h.exponent
+    [3**2,1,3/2,4], // 37 h.expfunc
+    [2,0,-4,Math.log2(12/3)], // 38 h.log
+    [Math.log2(32),-1,3**2-2,2**3-1], // 39 h.logfunc
+    [50*1.1,200*.7,100*1.2*.8,Math.ceil(Math.log(200/3)/Math.log(3))], // 40 h.expmodel
+    [15/5,0,Math.cbrt(27),2], // 41 h.zero
+    [45/180,7*2,360-120,180*3/9], // 42 h.angle
+    [8/10,-3/3,3/(-4),-Math.sqrt(1-9/25)], // 43 h.trigdef
+    [1-.4,-.2,Math.sqrt(289-64)/17,1/2], // 44 h.trigid
+    [0,1,1,3], // 45 h.triggraph
+    [1,1,-.3,4/5], // 46 h.sinadd
+    [0,1-2*0,2/9-1,2*(-5)*12/169], // 47 h.doubleangle
+    [4-3,Math.abs(-5),2/8,7-2], // 48 h.trigtransform
+    [(9+1)/2,13-5,16/4,4-2], // 49 h.trigmodel
+    [8+3,9-4,Math.hypot(8,6),7], // 50 h.vec
+    [6/2,-2*4,-8/2,6/(-3)*5], // 51 h.vecscale
+    [2-5,2+7,-1-2*4,Math.hypot(7-1,9-1)], // 52 h.veccoords
+    [2*3,2-4,3*2,5*6*(-.5)], // 53 h.dot
+    [3/(1/2),8*3/4,9*4/3,18/2], // 54 h.sine
+    [3**2+4**2,Math.sqrt(36+36-36),4+9+2*3,(16+25-36)/(2*4*5)], // 55 h.cosine
+    [-9,0,Math.hypot(5,12),-1], // 56 h.complex
+    [-1,(-1)**2,3**2+1,2/2], // 57 h.complexops
+    [4**3,30*6/3,9*7,25*12/3], // 58 h.solid
+    [1,0,12-1-4,12-1-4-3], // 59 h.spacepos
+    [1,4,6/2,7], // 60 h.parallel3
+    [90,1,4,6*4/2], // 61 h.perp3
+    [Math.sqrt(100-36),5/10,3*3**2,12/Math.hypot(12,5)], // 62 h.solidcalc
+    [20/400,100-15,80*3/10,300*3/20], // 63 h.sampling
+    [4*.1,120*.25,.18/3,5*.1-2*.2], // 64 h.hist
+    [(2+5+8)/3,5/50,12*80,(20*60+30*80)/50], // 65 h.est
+    [2**3,3,6,3], // 66 h.sample
+    [4/6,4/20,6/36,4/2**4], // 67 h.classic
+    [1-.7,1/3*3/4,.6+.5-.8,2*.6*.4], // 68 h.ind
+    [8-3,Math.hypot(2,2,1),3+2,Math.hypot(2,3,6)], // 69 h.vec3
+    [4,2-3+4,4+1+4,1/3], // 70 h.dot3
+    [2,1,-6/2,(6-2)/2], // 71 h.normal
+    [0,90,12/13,90], // 72 h.spaceangle
+    [5,3+2,15/Math.hypot(1,2,2),(13-4)/3], // 73 h.spacedist
+    [6/2,1,(8-2)/(1-5),-3*4], // 74 h.lineslope
+    [-7,-3*2,5-2*((1-5)/(4-2)),-6/3], // 75 h.lineeq
+    [0,1/4,4+2,(20-10/2)/5], // 76 h.linepos
+    [Math.sqrt(49),-4,2**2+3**2,Math.sqrt(25+9-9)], // 77 h.circleeq
+    [1,7*2,Math.sqrt(289-225),2*Math.sqrt(25-16)], // 78 h.linecircle
+    [9+4,9-4,0,2], // 79 h.circles
+    [8*2,Math.sqrt(4),Math.sqrt(100-36),Math.sqrt(100-36)/10], // 80 h.ellipse
+    [2*6,Math.hypot(3,4),4/3,Math.sqrt(13**2-25)], // 81 h.hyperbola
+    [16/4,6/2,4*7,8-1], // 82 h.parabola
+    [2,0,0+3,2*Math.sqrt(16)], // 83 h.conicline
+    [16/4,0,-(8**2)/4,Math.sqrt(4*9)], // 84 h.conicparam
+    [2+8,1+4+9,51-38,3*(25-16)], // 85 h.seq
+    [2+3*5,6-9,7-2*(27-7)/5,12*(2+24)/2], // 86 h.arith
+    [2*3**2,3/12,81/3**4,1-2+4-8+16], // 87 h.geom
+    [1/4-1/5,1-1/4,1/2-1/7,1+2*3+3*9], // 88 h.sumseq
+    [4+3*2,3*2-1,1+1+2+3,4/(1-.5)], // 89 h.recur
+    [7,2*5,(1.2**2-1)/.2,9-6*3], // 90 h.derivdef
+    [0,5*2,4*2**3-1,3*3**2+1], // 91 h.derivcalc
+    [2,8/2,3*(-2)**2,1], // 92 h.derivmono
+    [3,4,2**2-2*2,3**3-3*3], // 93 h.derivopt
+    [10/2,(5-7)**2,3,2], // 94 h.derivparam
+    [3+4,2*5,1+2*3,2*3], // 95 h.count
+    [2,5*4,3*2*2,4*24], // 96 h.perm
+    [3,7,9*8/2,5*4/2], // 97 h.comb
+    [1,7,5*4/2,4*2], // 98 h.binom
+    [1/3,.3/.6,.4*.25,5/7], // 99 h.conditional
+    [1-.25,.5*1+.5*0,.9/3+.3*2/3,(0+.5+1)/3], // 100 h.totalprob
+    [2,2/4,1/5,(3+1)/8], // 101 h.rv
+    [0,(2+8)/2,.2*100-(10*.2)**2,2**2*3], // 102 h.expect
+    [.2**2,6*.5,3*(1/3)*(2/3)**2,5/32], // 103 h.binomial
+    [4*3/2,2/4*1/3,1-5/6*4/5,4/7*3/6*2/5], // 104 h.hypergeom
+    [.5,0,70-2*3,(1-.96)/2], // 105 h.normaldist
+    [Math.abs(-.9),-1,(1-3)*(7-4),-.6], // 106 h.correlation
+    [2*3+5,8-10,10+2*3,1+9+4], // 107 h.regression
+    [20/50,40*60/100,(7-10)**2/10,0], // 108 h.independtest
+    [1-4,2,2*2,2], // 109 g.mixfunction
+    [0,6/2,11-3**2,-2], // 110 g.mixderiv
+    [1,4**2/4,2**2,4], // 111 g.parameter
+    [4*0+0*5,Math.hypot(4,3),4+25+2*2*5*.5,(4+4-4)/8], // 112 g.trigvec
+    [Math.hypot(2,2,1),7,8/17,(4+1+2-1)/3], // 113 g.spatial
+    [2*Math.sqrt(36),(4-1)**2,3**2*(1+2**2),2**2+4**2], // 114 g.conic
+    [15-3*4,31-27,6+4+2,1+4+10+22], // 115 g.seq
+    [3/4,1/9,.8/(.2+.8),4*(1+.5**2)/2], // 116 g.prob
+    [(50+70)/2,71-75,20+3*(6-4),(16-8)/2], // 117 g.data
+    [20-3*2,5*12,8*(32-16),Math.max(6*(26-12),7*(26-14))], // 118 g.model
+    [800+4,7*10,Math.min(909,990,899),2*100+5], // 119 p.place
+    [57+6,74-9,302-158,86+38-49], // 120 p.addsub
+    [4*3,5*6,7*5+3,8*(9-2)], // 121 p.multiply
+    [20/4,24/8,31%6,Math.ceil(26/4)], // 122 p.divide
+    [7+3*6,(17-5)/3,48/8*4+1,2*4*9-5], // 123 p.order
+    [28+72+39,5*2*17,36*10+36,(52+48)*19], // 124 p.laws
+    [3,2,[1,2,3,4].length,Math.floor(50/7)-Math.floor(20/7)], // 125 p.factor
+    [3,15,(24+40)/8,Math.floor(60/24)], // 126 p.gcd
+    [3/8,1-2/7,18*2/3,(13%5)/5], // 127 p.fraction
+    [10/2,3*4,8*12/4,4*4-5*3], // 128 p.fracequiv
+    [2/5*3/4,9/7,3/4*8,(5/6)/(2/3)], // 129 p.fracmul
+    [-12,1,48-60,46-(53-3)], // 130 j.signed
+    [-(-13),Math.abs(-8),-9,-3+5], // 131 j.abs
+    [(-8)*5,-42/-7,-5*-2*-3,(-7/8)/(14/3)], // 132 j.ratmul
+    [Math.sqrt(81),Math.cbrt(-64),-Math.sqrt(121),8+Math.cbrt(-27)], // 133 j.root
+    [1,Math.floor(Math.sqrt(30)),99/9,Math.floor(Math.sqrt(17))+Math.floor(Math.sqrt(8))+1], // 134 j.real
+    [-7,Math.sqrt(50/2),8-1,Math.sqrt(12*9/3)], // 135 j.rad
+    [6*4+2,2*(8+3),2*9-3,25-3*6], // 136 j.expr
+    [-1,2+3,-5+7,2], // 137 j.term
+    [4+5,8-3,(-3)**3,3-4*2], // 138 j.explaw
+    [2*6,-(9**2),100**2-2**2,30/(2*3)], // 139 j.ident
+    [5+2,Math.sqrt(5*20),Math.sqrt(32/2)-Math.sqrt(8/2),(3-1)**2*5/10], // 140 j.radcalc
+    [-4,8/12,3*(4+2),-3], // 141 j.rationalexpr
+    [(2+5)/7,3*8/4,1/2-1/4,(2/6+1)/(8/3)], // 142 j.rationalcalc
+    [(14/2)**2,-10/2,-2-Math.sqrt(12+4),2+1], // 143 j.complete
+    [6**2-4*8,0,(7-Math.sqrt(49-24))/6,6**2/4], // 144 j.formula
+    [-5,-4/3,9-2,5/3], // 145 j.vieta
+    [Math.sqrt(64),(Math.sqrt(25+144)-5)/2,(10-Math.sqrt(100-36))/2,100*(1-Math.sqrt(162/200))], // 146 j.quadmodel
+    [5,6,7-3,6-2+5-3], // 147 p.coord
+    [2,Math.abs(-6),3,5-(-5)], // 148 j.coord
+    [2-7,3-7,6+3+2,2-6], // 149 j.coordchange
+    [1,1,3,1], // 150 j.function
+    [9,5-2*(-1),4*5/(3*2),2+(2-8)/(4-1)], // 151 j.graph
+    [-4,1,-2,12/3], // 152 j.linearform
+    [8,-6/2,12/-3,4*8/2], // 153 j.intercept
+    [3-2,-2*(3-1),2,(8+0)/2], // 154 j.linegraph
+    [-7,(15-3)/(4-1),2-(-2)*(-1),11-3*(2+1)], // 155 j.fitline
+    [3,0,4*(7+5)/6-5,(8-2-2)/2], // 156 j.linecross
+    [15/3,-4*2,6*(-5)/10,2*9/2], // 157 j.inverse
+    [1,4,12/-6-12/-3,Math.max(2,5,-10,-2)], // 158 j.inversegraph
+    [40*3,8*3/6,Math.ceil(15*12/24),2+4*(8-2)/8], // 159 j.inversemodel
+    [2+4*3,15/(4-1),20*2+32-20,Math.floor(23/3)+1], // 160 j.linemodel
+    [-5,1,0,2+3], // 161 j.quadzero
+    [(7-2)/(4-3)**2,-6,12/((1+2)*(1-3)),(6-2)/2], // 162 j.quadfit
+    [-7,1,(4-6)**2+1,5*6], // 163 j.quadopt
+    [2/10,Math.max(.59,.6),Math.round(5.349*10)/10,3.2+.04], // 164 p.decimal
+    [5.2-.38,.7*.8,3.6/.24,20-6.4*2.5], // 165 p.decimalcalc
+    [35/100,7*100/20,45/.3,100*1.2*.8], // 166 p.percent
+    [15/5,3/(3+7),8*15/5,120/30], // 167 p.ratio
+    [18/3*7,30/3,10*12/8,60*4/3], // 168 p.prop
+    [360000/1e5,-5,Math.floor(Math.log10(47e3)),Math.floor(Math.log10(2e6/5e2))], // 169 j.sci
+    [3.5*1000,2*60+15,.6*100**2,2400/1000], // 170 p.unit
+    [4*7,60/15,(68-8)/5,18/(1-2/5)], // 171 p.word
+    [3*7,13-4,5**2-4*5,3+2*9], // 172 p.symbol
+    [15+6,28/4,(31-7)/2,(27+5)/4], // 173 p.eq
+    [(20-5)/3,(37-1)/2,(62-12*4)/(6-4),6/(7-4)], // 174 j.eqmodel
+    [24/6,Math.ceil(21/5),(26-8)/3-1,Math.floor((50-7)/6)-4+1], // 175 j.ineqmodel
+    [180/2,65,135-25,90-18-37], // 176 p.angle
+    [6*4,5+5+8,34/2-11,2*(3*2+2)], // 177 p.perim
+    [7*3,10*4,2*27/9,2*42/6-4], // 178 p.area
+    [18/2,2*5*3.14,3.14*5**2,4*3.14+8], // 179 p.circle
+    [7*3*4,6*4**2,2*9+2*3*4,80/4**2], // 180 p.volume
+    [7,4,14/2,(5-2)*360/12], // 181 p.motion
+    [1,18/2,(7+11)/2-7,124/2-42], // 182 j.segment
+    [113,180-39,(180-20)/2,(25+5)/(5-3)], // 183 j.parallel
+    [8,1,180-(180-73),9+4+9], // 184 j.proof
+    [180-52-68,180-73,14-4-1,132*6/11], // 185 j.triangle
+    [3,1,63,Math.sqrt(169-25)], // 186 j.congruent
+    [11,180-44-61,(15-1)/2,2*32], // 187 j.congprop
+    [(180-76)/2,180-48*2,(26-8)/2,(180-110)/2], // 188 j.isosceles
+    [25,9**2+12**2,90,2], // 189 j.pythrev
+    [17,22/2,(10+2)/(3-1),Math.sqrt(169-25)], // 190 j.sym
+    [9,2*6,5-2,(180-100)/2], // 191 j.rotate
+    [15/5,72,27*10/6,12-12*6/8], // 192 j.simscale
+    [90-38,6/3,9*10/6,8*(4+6)/4], // 193 j.simprove
+    [2**2,Math.sqrt(45/5),75*(2/5)**2,18*1.5/2], // 194 j.simarea
+    [2*180,360/6,360/(180-150),3*180], // 195 j.polygon
+    [12,180-123,(18+12)/2,(11-1)/2], // 196 j.para
+    [14,7*4,Math.hypot(5,12),12**2/2], // 197 j.specialquad
+    [9*2,85,2*Math.sqrt(169-25),2*Math.sqrt(8**2+6**2-8**2)], // 198 j.circle
+    [86/2,90,37,180-112], // 199 j.inscribed
+    [1,90,Math.sqrt(17**2-64),2*Math.sqrt(169-25)], // 200 j.tangent
+    [72/360,18*80/360,144*150/360,360*2/10], // 201 j.arcsector
+    [5/13,8/17,6/8,Math.sqrt(225-9**2)], // 202 j.trigratio
+    [1/2,1,4/2+2/2,3-1/2], // 203 j.specialangle
+    [18/2,7,5/.5,1.6+20*.75], // 204 j.solve_rt
+    [3,5+4,32-12-9,7+8+12-25], // 205 p.collect
+    [7*5,26-19,40*.35,Math.max(15-8,18-15,27-18)], // 206 p.chart
+    [(5+7+12)/3,4*6,3*86-80-90,(4*5+6*10)/10], // 207 p.avg
+    [5,1,(15-9)/15,6-2], // 208 p.chance
+    [50,10/200,50*180/300,80*150/600-12], // 209 j.sample
+    [3,15/50,3/6,60*(1-.2-.35)], // 210 j.freq
+    [4*(8-5),25-22,60*72/360-40*90/360,3*4+5*2], // 211 j.statgraph
+    [4,7,(4+5)/2,(82-32)/5], // 212 j.center
+    [0,(4+4)/2,(4+1+0+1+4)/5,3*2**2], // 213 j.var
+    [5,(8+10)/2,(12+14)/2-(4+6)/2,6-2], // 214 j.quartile
+    [0,1,2/8,4/10], // 215 j.event
+    [2*2,4*3,5/36,2/6], // 216 j.tree
+    [18/40,26/200,(15+45)/100,Math.abs(108/600-1/6)], // 217 j.freqprob
     // 218–225
     [4,0,2+6,3*6-2*2],[1000/100,6*20,200000/50000,9000/3],
     [116/2,9,2*32,3*(8/2)-1],[7,68,14/2+1,112/4],
@@ -192,10 +414,13 @@ function verify(){
       const right=q.kind==="number"?q.answer:q.correct
       const wrong=q.kind==="number"?"-99873":(q.correct+1)%q.options.length
       ensure(aqGrade(q,String(right))&&!aqGrade(q,String(wrong)),id+" grading "+j)
-      if(groups[i-217]){
-        ensure(aqGrade(q,String(groups[i-217][j])),id+" independent calculation "+j)
-        count++
-      }
+      const reference=groups[i]?.[j],choice=expectedChoices[i]?.[j]
+      ensure(Number.isFinite(reference)&&aqGrade(q,String(reference)),id+" independent calculation "+(j+1))
+      if(choice!=null){
+        ensure(q.kind==="choice"&&q.options[reference]===choice,id+" choice content "+(j+1))
+        ensure(q.options.every((_,k)=>aqGrade(q,String(k))===(k===reference)),id+" choice uniqueness "+(j+1))
+      }else ensure(q.kind==="number",id+" numeric response "+(j+1))
+      count++
     })
     if(i<217)continue
     ensure(c.examples.length===3&&c.examples.every(r=>r.length===7&&r.every(t=>String(t).length)),id+" example structure")
@@ -207,7 +432,7 @@ function verify(){
     ensure(results.includes(true)&&results.includes(false),id+" experiment")
     states+=choices.length
   }
-  ensure(count===(expectedIds.length-217)*4&&expectedIds.length===CHLessons.length,"missing lesson or checks")
+  ensure(groups.length===expectedIds.length&&groups.every(row=>row.length===4)&&count===expectedIds.length*4&&expectedIds.length===CHLessons.length,"missing lesson or checks")
   for(const [id,bad,first,second] of [["j.quadeq",-3,-2,4],["h.sine",2,1,5],["h.parabola",-6,-4,4],["h.derivopt",-2,-1,2],["g.model",1,7,8],["h.function",2,-3,3]]){
     const c=CHLessons[chId("math."+id)]
     const pass=seen=>MLLive(c,{x:seen.at(-1),seen},()=>{}).at(-1)
