@@ -100,6 +100,11 @@ function verify(){
     [-4+2,2-(-5),Math.hypot(-4-1,-10-2),2+Math.sqrt(25-9)], // math.h.complexplane
     [18-5,31,7,50-12], // math.h.randomdraw
     [7*(8-5),Math.log2(32/8),[1,2,3,4,5,6].find(n=>2**n>4*n+8),(2**8-2**4)/Math.log2(8/4)], // math.h.growthcmp
+    [5*4,9/3,2+(5-2)*2,9*4*(9/6)-6*4], // math.p.gridzoom
+    [Math.floor(Math.sqrt(11)),-39/100,Math.round(Math.sqrt(8)*10)/10,Math.round((1-Math.sqrt(3))*10)/10], // math.j.quadapprox
+    [Math.abs(-5-3),Math.hypot(6,8),3-Math.sqrt(169-25),(1+16-9)/8], // math.h.pointdist
+    [Math.hypot(5,12),6/2,4**2+3**2-4**2/2,21-12**2/9], // math.h.line3dist
+    [5*6/15,2*3/12,2.8*20/8,1/10], // math.h.hypermean
   ]
   // Addresses are permanent. Only append to this list.
   const expectedIds=[
@@ -158,6 +163,11 @@ function verify(){
     "math.h.complexplane",
     "math.h.randomdraw",
     "math.h.growthcmp",
+    "math.p.gridzoom",
+    "math.j.quadapprox",
+    "math.h.pointdist",
+    "math.h.line3dist",
+    "math.h.hypermean",
   ]
   let count=0,variants=0,states=0
   const byStage={}
@@ -204,8 +214,14 @@ function verify(){
     [216,[10,90,72,198,40,180],k=>360*(k+7)/60],
     [4,[-1,3,-4,3,6,10],k=>4-(-k-2)],
     [6,[23,20,19,6,12,4],k=>14+k],
-    [4,[3,8,2,16,4,5],k=>k%4+1]
+    [4,[3,8,2,16,4,5],k=>k%4+1],
+    [4,[9,6,3,4,3,6],k=>2*k+4],
+    [1.8,[-2,3,-.16,.1,2.65,2.6],k=>Math.floor(Math.sqrt((k+2)**2+2))],
+    [3,[4,16,4,5,52,4],k=>3**2+(k+1-(-1))**2],
+    [3,[6,5,6,3,2,17],k=>(k+1)**2+3**2],
+    [4,[40,2,6,.5,.3,9],k=>4*(k+1)/16]
   ]
+  ensure(added.length===CHLessons.length-282,"missing guided checks")
   for(const [j,[target,steps,transfer]] of added.entries()){
     const c=CHLessons[j+282], [goal,values,lab]=c.lab
     ensure(goal&&values.includes(target)&&values.every(v=>lab(v)[0]===(v===target)),c.id+" lab target")
@@ -217,6 +233,15 @@ function verify(){
   state.screen.done=true
   state.screen.answers=Object.fromEntries(paper.map(q=>[q.id,{status:"right"}]))
   const plan=app.hmPlan(state,app.Sc.bundle.nodes,paper)
+  const positions=new Map(plan.map((x,i)=>[x.id,i]))
+  ensure(positions.size===plan.length,"duplicate daily route item")
+  for(const c of CHLessons.slice(282)){
+    if(!c.id.startsWith("math.h."))continue
+    ensure(positions.has(c.id),c.id+" missing from high-school route")
+    for(const pre of Go.get(c.id).prerequisites.filter(x=>x.startsWith("math.h."))){
+      ensure(positions.get(pre)<positions.get(c.id),c.id+" appears before "+pre)
+    }
+  }
   let s=state
   for(let i=0;i<3;i++){
     const queue=app.hmQueue(s,plan)
