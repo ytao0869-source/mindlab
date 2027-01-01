@@ -28,7 +28,7 @@ function simulate() {
   const offline=source('math-solutions.js')+'\n'+source('math-foundations.js')
   Function('window',offline)(window)
   return Function(...Object.keys(globals),'"use strict";'+code+
-    ';return {Go,Sc,CHLessons,chId,chTest,aqGrade,mlExplainFor,mlTransferPool,MLLive,hmLoad,hmSave,hmPlan,hmQueue,hmItems,hmRecord,hmUsed,uiLessonDone,mlTrainNext,mlQuizText,mlQuizLabels}')(...Object.values(globals))
+    ';return {Go,Sc,CHLessons,chId,chTest,aqGrade,mlExplainFor,mlTransferPool,MLLive,hmLoad,hmSave,hmPlan,hmQueue,hmItems,hmRecord,hmUsed,uiLessonDone,HM_LESSONS,mlPreStatus,mlPreHeld,mlTrainNext,mlQuizText,mlQuizLabels}')(...Object.values(globals))
 }
 
 function verify(){
@@ -441,11 +441,47 @@ function verify(){
   }
   ensure(expanded.size===app.mlQuizLabels.size&&expanded.size>=278,"unused or missing question labels")
   ensure(groups.length===expectedIds.length&&groups.every(row=>row.length===4)&&count===expectedIds.length*4&&expectedIds.length===CHLessons.length,"missing lesson or checks")
-  for(const [id,bad,first,second] of [["j.quadeq",-3,-2,4],["h.sine",2,1,5],["h.parabola",-6,-4,4],["h.derivopt",-2,-1,2],["g.model",1,7,8],["h.function",2,-3,3]]){
+  for(const [id,bad,first,second] of [["j.quadeq",-3,-2,4],["h.sine",2,1,5],["h.parabola",-6,-4,4],["h.derivopt",-2,-1,2],["g.model",1,7,8],["h.function",2,-3,3],
+    ["h.trigid",1,-2,2],["h.complex",0,-3,3],["h.complexops",1,2,6],["h.spacedist",2,-1,5],
+    ["h.independtest",10,7,13],["g.conic",1,-3,3]]){
     const c=CHLessons[chId("math."+id)]
     const pass=seen=>MLLive(c,{x:seen.at(-1),seen},()=>{}).at(-1)
     ensure(!pass([bad,first])&&!pass([first,first])&&pass([first,second]),id+" distinct lab solutions")
+    const snapshot=JSON.parse(JSON.stringify({x:bad,seen:[bad,first,first,999,null,String(second)]}))
+    const rendered=MLLive(c,snapshot,()=>{})
+    ensure(!rendered.at(-1)&&rendered.find(x=>x?.props?.role==="status").props.children.includes("1/2"),id+" saved progress")
+    ensure(pass([second,first,bad])&&!pass([bad,second]),id+" persist successful comparisons")
+    const [,lo,hi,calc,target]=c.lab
+    for(let k=lo;k<=hi;k++)ensure((Math.abs(calc(k)-target)<1e-7)===[first,second].includes(k),id+" hit "+k)
   }
+  const labDone=(id,seen)=>MLLive(CHLessons[chId("math."+id)],{x:seen.at(-1),seen},()=>{}).at(-1)
+  ensure(!labDone("h.monotone",[1,0])&&!labDone("h.monotone",[-1,-1,1,2,0])&&
+    !labDone("h.monotone",[-1,-3,1,2])&&labDone("h.monotone",[0,-1,-3,1,2]),"both sides and minimum")
+  ensure(!labDone("h.derivparam",[0,1])&&!labDone("h.derivparam",[1,1,2,4])&&
+    labDone("h.derivparam",[4,2,3,1]),"integer samples across real interval")
+  ensure(!labDone("j.ratadd",[7,7])&&labDone("j.ratadd",[6,7]),"single target")
+  let classicInputs=0,comparisons=0
+  for(const c of CHLessons){
+    const quizzes=chTest(c)
+    for(const q of [...app.HM_LESSONS[c.id].questions,...mlTransferPool(c.id)]){
+      ensure(!quizzes.some(x=>x.prompt===q.prompt||app.mlQuizText(x)===app.mlQuizText(q)),c.id+" practice reused on quiz")
+      comparisons++
+    }
+    if(!c.lab||c.foundation)continue
+    const [,lo,hi]=c.lab,values=Array.from({length:hi-lo+1},(_,i)=>i+lo)
+    const views=values.map(x=>MLLive(c,{x,seen:values},()=>{}))
+    ensure(views.some(v=>v.at(-1))&&!MLLive(c,{},()=>{}).at(-1),c.id+" reachable and not passed by default")
+    for(const view of views){
+      const svg=view.find(e=>e?.type==="svg")
+      ensure(svg&&!/NaN|Infinity/.test(JSON.stringify(svg.props.children)),c.id+" finite diagram")
+      classicInputs++
+    }
+  }
+  const pre="math.j.root",status=(d,cache={},rec)=>app.mlPreStatus({...app.hmLoad(),chapters:{[pre]:d},records:{[pre]:rec}},cache,pre)
+  ensure(status()==="未测试"&&status({step:2})==="学了一部分"&&status({step:5,graded:true,passed:false})==="小测待订正","prerequisite progress")
+  ensure(status({last:{right:4}})==="小测通过"&&status({passed:true},{},{date:"2020-01-01",status:"pass"}).includes("待复习"),"prerequisite records")
+  ensure(status(null,{[pre]:"miss",["hold:"+pre]:true}).includes("已暂缓")&&app.mlPreHeld({[pre]:"later"},pre),"pause and legacy pause")
+  ensure(aqGrade(app.HM_LESSONS[pre].questions[1],"14")&&aqGrade(mlTransferPool("math.p.ten")[3],"17"),"new practice keys")
   for(const [alias,id] of [["j.syselim","j.sys"],["j.quadfactor","j.quadeq"]])
     ensure(chId("math."+alias)===chId("math."+id),alias+" shared lesson")
   // Concrete target sets, guided steps and independent transfer checks for lessons from 283 on.
@@ -518,6 +554,6 @@ function verify(){
   }
   ensure(app.hmQueue(s,plan).length===0&&app.hmUsed(s)===3,"45 minute budget")
   ensure(app.uiLessonDone({...state,chapters:{"math.h.set":{last:{right:4}}}},"math.h.set"),"legacy progress")
-  return {targets:Go.size,edges,lessons:CHLessons.length,quiz:CHLessons.length*4,byStage,checked:count,expanded:expanded.size,variants,states}
+  return {targets:Go.size,edges,lessons:CHLessons.length,quiz:CHLessons.length*4,byStage,checked:count,expanded:expanded.size,variants,states,classicInputs,comparisons}
 }
 console.log(verify())
