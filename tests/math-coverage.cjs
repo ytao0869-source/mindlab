@@ -332,6 +332,10 @@ function verify(){
     [800-120,2,72*100/(130-6-4),(28+80-64)*100/80], // math.j.survey
     [14-10,[5,6,8,8,9,10,11,12].filter(x=>x>=8&&x<12).length,50-17-6,Math.max(3+7,4+6)], // math.j.freqhist
     [Math.round(100*Math.cos(40*Math.PI/180))/100,90/2,Math.round(Math.acos(9/15)*1800/Math.PI)/10,Math.round((24*Math.tan(32*Math.PI/180)+1.6)*10)/10], // math.j.anglecalc
+    [[1,4,2].length, Math.max(2,5), Math.max(3,1,2)+Math.max(2,4,1), 2+1+1+2], // p.stackviews
+    [[2,7,9,6].filter(d=>d<7).length,17-12,[[6,8],[7,8],[9,5]].filter(([x,y])=>x*x+y*y>100).length,11-5], // j.pointcircle
+    [-4/(-2),-12/3,-(3+2*2),6/(-1-2)], // h.general
+    [2/(2+3),1/4,15*(40-16)/40,9+8-2*(9*8/24)], // h.indcheck
   ]
   // Addresses are permanent. Only append to this list.
   const expectedIds=[
@@ -400,6 +404,7 @@ function verify(){
     "math.j.survey",
     "math.j.freqhist",
     "math.j.anglecalc",
+    "math.p.stackviews","math.j.pointcircle","math.h.general","math.h.indcheck",
   ]
   let count=0,variants=0,states=0
   const expanded=new Set()
@@ -503,15 +508,40 @@ function verify(){
     [460,[72,24,35,5,9,255],k=>12+k],
     ["9和20",[2,9,48,50,32,52],k=>67+k-3-4],
     [4,[5,3,3,5,12,50],k=>40+k-12-15],
-    ["arctan(4/3)",[50,6,.75,37,.8,53.1],k=>Math.round(10*Number(Math.tan((21+3*k)*Math.PI/180).toFixed(6)))]
+    ["arctan(4/3)",[50,6,.75,37,.8,53.1],k=>Math.round(10*Number(Math.tan((21+3*k)*Math.PI/180).toFixed(6)))],
+    [3,[2,3+1,Math.max(1,3),2+3,2,2+1+3],k=>k%2?Math.max(k%4+1,2+Math.floor(k/4)):3+(k%4)+Math.floor(k/4)],
+    [3,[6-4,4+5-6,6**2+8**2,Math.hypot(6,8)-10,3+1,8-3-1],k=>1+k%4],
+    [0,[-1,(-2)*(-5),-2-(-2),2,8-2,8-2*4],k=>(5-k)*(2+k%3)-1-k%4],
+    [2,[6/12,2/4,6-4,1/2,8/20,8*5/20],k=>(2*k+4)*[.25,.5,.75,.5][k%4]]
   ]
   ensure(added.length===CHLessons.length-282,"missing guided checks")
   for(const [j,[target,steps,transfer]] of added.entries()){
     const c=CHLessons[j+282], [goal,values,lab]=c.lab
     ensure(goal&&values.includes(target)&&values.every(v=>lab(v)[0]===(v===target)),c.id+" lab target")
     const answers=c.examples.flatMap(r=>[r[2],r[5]])
-    ensure(steps.every((x,k)=>x===Number(answers[k])),c.id+" guided answers")
+    ensure(answers.length===6&&steps.length===6&&steps.every((x,k)=>aqGrade({kind:"number",answer:answers[k]},String(x))),c.id+" guided answers")
     ensure(mlTransferPool(c.id).every((q,k)=>aqGrade(q,String(transfer(k)))),c.id+" transfer answers")
+  }
+  // Check every state of the new experiments, not only the success flags.
+  for(const [i,c] of CHLessons.slice(300,304).entries()){
+    const [,values,lab]=c.lab
+    for(const v of values){
+      const [pass,expression,feedback,diagram]=lab(v)
+      ensure(expression&&feedback&&diagram,c.id+" incomplete display")
+      if(i===0){
+        const tiles=diagram.paths.length
+        ensure(tiles===4+Math.max(1,v)+2+2+Math.max(1,v)&&pass===(Math.max(v,1)===3&&v>0),"stack views "+v)
+      }else if(i===1){
+        const [[x,y],[p,q]]=diagram.points
+        ensure(Math.abs(Math.hypot(x-p,y-q)-15*Math.hypot(4,v))<1e-8&&pass===(Math.hypot(4,v)===5),"radial position "+v)
+      }else if(i===2){
+        const points=v===0?[diagram.segments[0].slice(0,2),diagram.segments[0].slice(2)]:[1,2,3].map(x=>[x,diagram.curves[0](x)])
+        ensure(points.every(([x,y])=>Math.abs(2*x+v*y-4)<1e-8)&&pass===points.every(([x])=>x===2),"general line "+v)
+      }else{
+        const cards=diagram.flat(),stars=cards.filter(t=>t.includes("★")),red=stars.filter(t=>t.includes("红"))
+        ensure(cards.length===12&&stars.length===4&&red.length===v&&pass===(red.length/stars.length===.5),"independence "+v)
+      }
+    }
   }
   // Keep the course/source ledger synchronized. Source scope needs editorial review.
   const ledger=source("MATH-COVERAGE.md").split(/\r?\n/)
