@@ -28,7 +28,7 @@ function simulate() {
   const offline=source('math-solutions.js')+'\n'+source('math-foundations.js')
   Function('window',offline)(window)
   return Function(...Object.keys(globals),'"use strict";'+code+
-    ';return {Go,Sc,CHLessons,chId,chTest,aqGrade,mlExplainFor,mlTransferPool,MLLive,hmLoad,hmSave,hmPlan,hmQueue,hmItems,hmRecord,hmUsed,uiLessonDone,mlTrainNext}')(...Object.values(globals))
+    ';return {Go,Sc,CHLessons,chId,chTest,aqGrade,mlExplainFor,mlTransferPool,MLLive,hmLoad,hmSave,hmPlan,hmQueue,hmItems,hmRecord,hmUsed,uiLessonDone,mlTrainNext,mlQuizText,mlQuizLabels}')(...Object.values(globals))
 }
 
 function verify(){
@@ -402,6 +402,7 @@ function verify(){
     "math.j.anglecalc",
   ]
   let count=0,variants=0,states=0
+  const expanded=new Set()
   const byStage={}
   for(const [i,c] of CHLessons.entries()){
     const id=c.id, stage=Go.get(id)?.stage
@@ -414,6 +415,12 @@ function verify(){
       const right=q.kind==="number"?q.answer:q.correct
       const wrong=q.kind==="number"?"-99873":(q.correct+1)%q.options.length
       ensure(aqGrade(q,String(right))&&!aqGrade(q,String(wrong)),id+" grading "+j)
+      const old=JSON.stringify(q),label=app.mlQuizText(q)
+      ensure(old===JSON.stringify(q)&&label.trim()&&!label.includes("参考答案"),id+" question copy")
+      if(label!==q.prompt){
+        expanded.add(q.prompt)
+        ensure(app.mlQuizText({...q,kind:"number",answer:"-817273"})===q.prompt,id+" unrelated saved question")
+      }
       const reference=groups[i]?.[j],choice=expectedChoices[i]?.[j]
       ensure(Number.isFinite(reference)&&aqGrade(q,String(reference)),id+" independent calculation "+(j+1))
       if(choice!=null){
@@ -432,6 +439,7 @@ function verify(){
     ensure(results.includes(true)&&results.includes(false),id+" experiment")
     states+=choices.length
   }
+  ensure(expanded.size===app.mlQuizLabels.size&&expanded.size>=278,"unused or missing question labels")
   ensure(groups.length===expectedIds.length&&groups.every(row=>row.length===4)&&count===expectedIds.length*4&&expectedIds.length===CHLessons.length,"missing lesson or checks")
   for(const [id,bad,first,second] of [["j.quadeq",-3,-2,4],["h.sine",2,1,5],["h.parabola",-6,-4,4],["h.derivopt",-2,-1,2],["g.model",1,7,8],["h.function",2,-3,3]]){
     const c=CHLessons[chId("math."+id)]
@@ -510,6 +518,6 @@ function verify(){
   }
   ensure(app.hmQueue(s,plan).length===0&&app.hmUsed(s)===3,"45 minute budget")
   ensure(app.uiLessonDone({...state,chapters:{"math.h.set":{last:{right:4}}}},"math.h.set"),"legacy progress")
-  return {targets:Go.size,edges,lessons:CHLessons.length,quiz:CHLessons.length*4,byStage,checked:count,variants,states}
+  return {targets:Go.size,edges,lessons:CHLessons.length,quiz:CHLessons.length*4,byStage,checked:count,expanded:expanded.size,variants,states}
 }
 console.log(verify())
