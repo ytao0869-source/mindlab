@@ -105,6 +105,11 @@ function verify(){
     [Math.abs(-5-3),Math.hypot(6,8),3-Math.sqrt(169-25),(1+16-9)/8], // math.h.pointdist
     [Math.hypot(5,12),6/2,4**2+3**2-4**2/2,21-12**2/9], // math.h.line3dist
     [5*6/15,2*3/12,2.8*20/8,1/10], // math.h.hypermean
+    [150/30,200/8,Math.max(135/9,120/6),14-4-(120-30)/15], // math.p.mapplan
+    [15/10,180/5,100*(50-40)/50,(80*7*.75-290)/2], // math.p.waterplan
+    [800-120,2,72*100/(130-6-4),(28+80-64)*100/80], // math.j.survey
+    [14-10,[5,6,8,8,9,10,11,12].filter(x=>x>=8&&x<12).length,50-17-6,Math.max(3+7,4+6)], // math.j.freqhist
+    [Math.round(100*Math.cos(40*Math.PI/180))/100,90/2,Math.round(Math.acos(9/15)*1800/Math.PI)/10,Math.round((24*Math.tan(32*Math.PI/180)+1.6)*10)/10], // math.j.anglecalc
   ]
   // Addresses are permanent. Only append to this list.
   const expectedIds=[
@@ -168,6 +173,11 @@ function verify(){
     "math.h.pointdist",
     "math.h.line3dist",
     "math.h.hypermean",
+    "math.p.mapplan",
+    "math.p.waterplan",
+    "math.j.survey",
+    "math.j.freqhist",
+    "math.j.anglecalc",
   ]
   let count=0,variants=0,states=0
   const byStage={}
@@ -219,7 +229,12 @@ function verify(){
     [1.8,[-2,3,-.16,.1,2.65,2.6],k=>Math.floor(Math.sqrt((k+2)**2+2))],
     [3,[4,16,4,5,52,4],k=>3**2+(k+1-(-1))**2],
     [3,[6,5,6,3,2,17],k=>(k+1)**2+3**2],
-    [4,[40,2,6,.5,.3,9],k=>4*(k+1)/16]
+    [4,[40,2,6,.5,.3,9],k=>4*(k+1)/16],
+    [12,[15,6,4,7,20,9],k=>2+k%6],
+    [460,[72,24,35,5,9,255],k=>12+k],
+    ["9和20",[2,9,48,50,32,52],k=>67+k-3-4],
+    [4,[5,3,3,5,12,50],k=>40+k-12-15],
+    ["arctan(4/3)",[50,6,.75,37,.8,53.1],k=>Math.round(10*Number(Math.tan((21+3*k)*Math.PI/180).toFixed(6)))]
   ]
   ensure(added.length===CHLessons.length-282,"missing guided checks")
   for(const [j,[target,steps,transfer]] of added.entries()){
@@ -229,6 +244,26 @@ function verify(){
     ensure(steps.every((x,k)=>x===Number(answers[k])),c.id+" guided answers")
     ensure(mlTransferPool(c.id).every((q,k)=>aqGrade(q,String(transfer(k)))),c.id+" transfer answers")
   }
+  // Keep the course/source ledger synchronized. Source scope needs editorial review.
+  const ledger=source("MATH-COVERAGE.md").split(/\r?\n/)
+  const coverage=new Set()
+  for(const row of ledger){
+    const cells=row.split(" | ")
+    const id=cells[0].startsWith("math.")?cells[0]:cells[1]
+    if(!id?.startsWith("math."))continue
+    ensure(cells.length===5&&Go.has(id)&&!coverage.has(id),"duplicate or unknown ledger ID "+id)
+    ensure(row.includes("https://ytao0869-source.github.io/mindlab/#chapter/"+(chId(id)+1)+"/free)"),"ledger link "+id)
+    ensure(cells[3]===(Go.get(id).prerequisites.map(d=>d.slice(5)).join("、")||"无"),"ledger prerequisites "+id)
+    ensure(/^(义教25|高中25|项目衔接)/.test(cells[4]),"ledger source "+id)
+    coverage.add(id)
+  }
+  ensure(coverage.size===Go.size,"incomplete ledger")
+  for(const [stage,num] of Object.entries(byStage)){
+    const total=[...Go.values()].filter(n=>n.stage===stage).length
+    ensure(ledger.includes([stage,total,num,num*4].join(" | ")),"stage count "+stage)
+  }
+  ensure(ledger.includes(["合计",Go.size,CHLessons.length,CHLessons.length*4].join(" | ")),"ledger total")
+  ensure(ledger.some(row=>row.includes("、"+edges+" 条直接先修边")),"ledger edge count")
   const state=app.hmLoad(), paper=app.hmItems(state.screen)
   state.screen.done=true
   state.screen.answers=Object.fromEntries(paper.map(q=>[q.id,{status:"right"}]))
