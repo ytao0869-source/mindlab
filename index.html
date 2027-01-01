@@ -338,7 +338,7 @@ main .ui-screen .head{margin:0}
   <body style="margin: 0">
     <div id="root"></div>
 
-  <script src="./math-solutions.js?v=472-208"></script>
+  <script src="./math-solutions.js?v=300-read-1"></script>
   <script src="./math-foundations.js?v=300-1"></script>
   <script type="module">(function(){const d=document.createElement("link").relList;if(d&&d.supports&&d.supports("modulepreload"))return;for(const _ of document.querySelectorAll('link[rel="modulepreload"]'))p(_);new MutationObserver(_=>{for(const y of _)if(y.type==="childList")for(const j of y.addedNodes)j.tagName==="LINK"&&j.rel==="modulepreload"&&p(j)}).observe(document,{childList:!0,subtree:!0});function u(_){const y={};return _.integrity&&(y.integrity=_.integrity),_.referrerPolicy&&(y.referrerPolicy=_.referrerPolicy),_.crossOrigin==="use-credentials"?y.credentials="include":_.crossOrigin==="anonymous"?y.credentials="omit":y.credentials="same-origin",y}function p(_){if(_.ep)return;_.ep=!0;const y=u(_);fetch(_.href,y)}})();var Qs={exports:{}},Nr={},Ks={exports:{}},J={};/**
  * @license React
@@ -956,7 +956,7 @@ function V2Score({paper}){
  const state=v2ExamStatus(r),g=state==="答错"||state==="不会"?v2Guide({node:r.node,q:r.q,response:r.value}):null;
  return hmJ("details",{className:"ui-fold",children:[
  hmH("summary",{children:(j+1)+". "+Go.get(r.node).name+" · "+state+(r.flag?" · 已标记":"")}),
- hmH("p",{children:uiMath(r.q.prompt)}),
+ hmH("p",{children:uiMath(mlQuizText(r.q))}),
  r.q.options&&hmH("p",{children:r.q.options.map((x,i)=>"ABCD"[i]+". "+x).join("　")}),
  state==="空白"?hmJ(i.Fragment,{children:[hmH("p",{children:"未作答。参考答案 "+aqAnswer(r.q)+"。"+r.q.explanation}),mlExplain(r.q)]}):hmH(AQFeedback,{q:r.q,attempt:{response:r.value,correct:state==="正确"}}),
  g&&hmH("small",{children:"检查方向 · "+g.why}),
@@ -1003,7 +1003,7 @@ function V2Exam(){
  hmH("small",{children:p.title}),hmJ("div",{className:"ui-split",children:[
  hmH("strong",{children:"第 "+(p.at+1)+" / "+p.rows.length+" 题"}),hmH("strong",{role:"timer",children:"剩余 "+badge})]}),
  hmH("progress",{className:"hm-progress",max:p.rows.length,value:p.rows.filter(r=>r.value.trim()).length}),
- hmH("small",{children:Go.get(row.node).name}),hmH("h3",{children:uiMath(row.q.prompt)}),
+ hmH("small",{children:Go.get(row.node).name}),hmH("h3",{children:uiMath(mlQuizText(row.q))}),
  hmH(AQInput,{q:row.q,value:row.value==="__unknown__"?"":row.value,onChange:answer,locked:!left},p.at),
  row.value==="__unknown__"&&hmH("p",{children:"已选不会，可以修改。"}),
  v2ExamStatus(row)==="格式错误"&&hmH("small",{children:"格式不完整，请输入整数、小数或分数。"}),
@@ -1156,7 +1156,7 @@ function MLTraining({slug}){
  hmH("small",{children:"目标 · "+title(p.focus)+"　"+p.rows.length+" / 3"}),
  hmH("progress",{className:"hm-progress",max:3,value:p.rows.length-1+Number(!!row.date)}),
  hmH("h2",{children:(row.node===p.focus?"":"先修检查 · ")+title(row.node)}),
- hmH("p",{children:row.why}),hmH("h3",{children:uiMath(q.prompt)}),
+ hmH("p",{children:row.why}),hmH("h3",{children:uiMath(mlQuizText(q))}),
  hmH(AQInput,{q,value:row.value==="__unknown__"?"":row.value,onChange:value=>set(replace({value})),locked:!!row.date},p.rows.length),
  hmH(MLTrainPad,{paper:p,row},p.id+":"+p.rows.length),row.date?hmJ(i.Fragment,{children:[
  row.feedback&&hmJ("div",{className:"hm-feedback",role:"status",children:[hmH("strong",{children:"提交时的草稿 · "+row.clue}),hmH("p",{children:row.feedback})]}),hmH(AQFeedback,{q,attempt:{correct:row.correct,response:row.value}}),
@@ -1173,7 +1173,7 @@ function MLTraining({slug}){
  hmH("p",{children:mlTrainScore(summary.rows)}),
  ...summary.rows.map((r,j)=>hmJ("details",{className:"ui-fold",children:[
  hmH("summary",{children:(j+1)+". "+title(r.node)+" · "+(r.correct?"答对":r.value==="__unknown__"?"不会":"答错")+(r.reason?" · "+r.reason:"")}),
- hmH("p",{children:uiMath(r.q.prompt)}),r.feedback&&hmH("small",{children:"提交时的草稿 · "+r.feedback}),hmH(AQFeedback,{q:r.q,attempt:{correct:r.correct,response:r.value}})
+ hmH("p",{children:uiMath(mlQuizText(r.q))}),r.feedback&&hmH("small",{children:"提交时的草稿 · "+r.feedback}),hmH(AQFeedback,{q:r.q,attempt:{correct:r.correct,response:r.value}})
  ]},j)),
  hmH("p",{children:summary.rows.every(r=>r.correct)?"换题后也答对了。建议隔天再测，观察是否还会。":"建议先订正本组错题，再继续路线任务。"}),
  hmH("small",{children:"本组结果保存在学情报告中，不会更改课程完成状态。"}),
@@ -1399,6 +1399,12 @@ function AQInput({q,value,onChange,locked=false}){return q.kind==="choice"?i.jsx
 // Look up by the question and grading key, including choices. Saved attempts keep their old schema.
 const mlExplainRows=new Map((window.MindLabWorked||[]).map(r=>[r[1],r]));
 const mlScreenRows=new Map((window.MindLabScreenWorked||[]).map(r=>[r[0],r]));
+// The stored question and its marking key remain unchanged. Expand only recognized offline questions.
+const mlQuizLabels=new Map(window.MindLabQuizLabels||[]);
+function mlQuizText(q){
+ const label=mlQuizLabels.get(q.prompt);
+ return label&&mlExplainFor(q)?label:q.prompt
+}
 function mlExplainFor(q){
  const r=mlExplainRows.get(q?.prompt);
  if(!r){
@@ -1447,7 +1453,7 @@ function AQRetry({item,change}){
  pool.length>0&&hmBtn("换一道同知识点题",()=>{const choices=pool.filter(v=>v.prompt!==variant?.prompt),avoid=new Set(v2Wrong().filter(x=>x.id!==item.id).map(x=>x.q.prompt)),other=choices.filter(v=>!avoid.has(v.prompt));swap(mlChoose(other.length?other:choices,drawn.current))},!!variant&&pool.length===1)
  ]}),
  variant&&hmH("small",{children:"离线同知识点练习 · 复练结果用于安排下次复习。"}),
- hmH("h3",{children:sfRich(q.prompt)}),
+ hmH("h3",{children:sfRich(mlQuizText(q))}),
  hmH(AQInput,{q,value:answer,onChange:A,locked:!!attempt}),
  attempt?hmJ(i.Fragment,{children:[hmH(AQFeedback,{q,attempt}),hmBtn("再做一次",()=>swap(variant))]}):
  hmH("button",{type:"button",className:"primary",disabled:!answer.trim()||q.kind==="number"&&aqNum(answer)===null,onClick:submit,children:"提交复练答案"}),
@@ -1464,7 +1470,7 @@ function AQWrongBook(){
  const [pinned,Pin]=$.useState(""),[items,S]=$.useState(v2Wrong),[filter,F]=$.useState(""),[reason,R]=$.useState(""),[scope,B]=$.useState(""),[origin,O]=$.useState(""),[msg,M]=$.useState(""),[limit,L]=$.useState(8),[pack,P]=$.useState(()=>v2Session());
  const today=hmDate(),due=v2DueList(items),active=pack&&!pack.done&&pack.day===today,available=hmUsed(hmLoad())<3;
  const list=active?pack.ids.map(id=>items.find(x=>x.id===id)).filter(Boolean):scope==="due"?[...due,...items.filter(x=>x.id===pinned&&!v2Due(x))]:items;
- const shown=active?list.slice():list.filter(x=>(!origin||origin===x.source)&&(!reason||(x.reason||"?")===reason)&&(!filter.trim()||(x.topic+" "+x.q.prompt).includes(filter.trim())));
+ const shown=active?list.slice():list.filter(x=>(!origin||origin===x.source)&&(!reason||(x.reason||"?")===reason)&&(!filter.trim()||(x.topic+" "+x.q.prompt+" "+mlQuizText(x.q)).includes(filter.trim())));
  const tag=mlReturnTag(),pos=tag?shown.findIndex(x=>mlProblemTag(x)===tag):-1;if(pos>0){shown.unshift(...shown.splice(pos,1))}
  function start(){
   if(!due.length||!available||pack)return;
@@ -1744,7 +1750,7 @@ function HMStartPaper({s,update}){
 function HMReviewPaper({screen}){
  return hmH("div",{className:"hm-map",children:hmItems(screen).map(q=>{
   const a=screen.answers[q.id],right=a?.status==="right";
-  return hmJ("div",{className:"hm-map-row",children:[hmJ("div",{children:[hmH("strong",{children:q.name}),hmH("p",{children:q.prompt}),hmH("small",{children:"正确答案："+aqAnswer(q)+"。"+q.explanation}),mlExplain(q)]}),hmH("small",{className:"hm-state "+(right?"pass":"defer"),children:right?"本题通过":a?.status==="unknown"?"不会 / 没学过":"答错"})]},q.id)
+  return hmJ("div",{className:"hm-map-row",children:[hmJ("div",{children:[hmH("strong",{children:q.name}),hmH("p",{children:mlQuizText(q)}),hmH("small",{children:"正确答案："+aqAnswer(q)+"。"+q.explanation}),mlExplain(q)]}),hmH("small",{className:"hm-state "+(right?"pass":"defer"),children:right?"本题通过":a?.status==="unknown"?"不会 / 没学过":"答错"})]},q.id)
  })})
 }
 // MindLab • presentation and navigation. All existing route URLs stay valid.
@@ -2181,7 +2187,7 @@ function UIClassBar({node,official,free}){
  ]})
 }
 function HMScreen({state,update}){const items=hmItems(state.screen),idx=items.findIndex(q=>!state.screen.answers[q.id]),[answer,A]=$.useState("");const q=items[idx];function submit(unknown){if(!q||(!unknown&&!answer.trim()))return;if(!unknown&&q.kind==="number"&&aqNum(answer)===null)return;const status=unknown?"unknown":aqGrade(q,answer)?"right":"wrong",answers={...state.screen.answers,[q.id]:{day:hmDate(),response:unknown?"__unknown__":answer,status}},done=items.every(x=>answers[x.id]);update({...state,screen:{...state.screen,answers,done,date:done?hmDate():""}});A("")}
-if(!q)return hmH("p",{children:"摸底已完成。"});return hmJ("section",{className:"card article hm-panel",children:[hmH("span",{className:"hm-tag",children:"第 "+(idx+1)+" / "+items.length+" 题 · 基础筛查"}),hmH("progress",{className:"hm-progress",value:idx,max:items.length}),hmH("h2",{children:uiMath(q.prompt)}),hmH("p",{children:"不会可直接选择「不会 / 没学过」。交卷后统一查看解析。"}),hmH(AQInput,{q,value:answer,onChange:A}),hmJ("div",{className:"hm-actions",children:[hmBtn("提交并下一题",()=>submit(false),!answer.trim()||(q.kind==="number"&&aqNum(answer)===null),true),hmBtn("不会 / 没学过",()=>submit(true))]})]})}
+if(!q)return hmH("p",{children:"摸底已完成。"});return hmJ("section",{className:"card article hm-panel",children:[hmH("span",{className:"hm-tag",children:"第 "+(idx+1)+" / "+items.length+" 题 · 基础筛查"}),hmH("progress",{className:"hm-progress",value:idx,max:items.length}),hmH("h2",{children:uiMath(mlQuizText(q))}),hmH("p",{children:"不会可直接选择「不会 / 没学过」。交卷后统一查看解析。"}),hmH(AQInput,{q,value:answer,onChange:A}),hmJ("div",{className:"hm-actions",children:[hmBtn("提交并下一题",()=>submit(false),!answer.trim()||(q.kind==="number"&&aqNum(answer)===null),true),hmBtn("不会 / 没学过",()=>submit(true))]})]})}
 function HMMap({s,plan}){const [open,O]=$.useState(false),[filter,F]=$.useState("全部");const unlocked=hmQueue(s,plan)[0];const show=plan.filter(t=>filter==="全部"||t.stage===filter);return hmJ("section",{className:"card article hm-panel",children:[hmJ("div",{className:"hm-row",children:[hmH("h2",{children:"高中数学学习地图"}),hmBtn(open?"收起":"展开 "+plan.length+" 项",()=>O(!open))]}),hmH("p",{children:"依据现有待审核目录和先修关系排序；不等于完整审定教材。后续课可查看目录，学习从当前任务开始。"}),open&&hmJ("div",{children:[hmJ("label",{children:["筛选阶段",hmH("select",{value:filter,onChange:e=>F(e.target.value),children:["全部","小学必要基础","初中","初高中衔接","高中必修","高中选择性必修","高考综合"].map(x=>hmH("option",{value:x,children:x},x))})]}),hmH("div",{className:"hm-map",children:show.map((t,n)=>hmJ("div",{className:"hm-map-row",children:[hmJ("div",{children:[hmH("strong",{children:(plan.indexOf(t)+1)+". "+t.name}),hmH("small",{children:t.stage+" · "+t.chapter})]}),hmJ("div",{children:[hmH("small",{className:"hm-state "+(s.records[t.id]?.status||""),children:uiLessonDone(s,t.id)?(!s.records[t.id]||s.records[t.id].status==="learning"?"课堂已完成 · 路线待检测":s.records[t.id].status==="ai"?"课堂已完成 · AI 待复核":uiLessonStatus(s,t.id)[0]):hmStatus(s.records[t.id])}),t.id===unlocked?.id?hmLink("学习","#high-lesson/"+encodeURIComponent(t.id)):hmLink("查看目录","#knowledge/"+encodeURIComponent(t.id))]})]},t.id))})]})]})}
 function HMPage(){const [s,S]=$.useState(hmLoad),[warn,W]=$.useState(""),[showResults,R]=$.useState(false);const update=x=>{if(!hmSave(x)){W("进度保存失败，请检查浏览器的可用空间后重试。");return false}S(x);W("");return true},items=hmItems(s.screen);if(!s.screen.done||kc()==="high/retest")return hmJ("div",{className:"ui-screen",children:[uiHeading(s.screen.done?"重新摸底":"初中必要基础筛查",items.length+" 题 · 约 15 分钟 · 重新进入会换题",hmJ("a",{href:s.screen.done?"#high":"#home",children:[uiIcon("back",16),"返回"]})),warn&&hmH("p",{role:"alert",children:warn}),hmUsed(s)>=3?hmH("p",{children:"今日计划已满，明天继续筛查。"}):hmH(HMStartPaper,{s,update}),hmJ("details",{className:"ui-fold",children:[hmH("summary",{children:"筛查说明"}),hmH("p",{children:"不考未学过的高中知识。答对一题仅作路线参考。交卷计入今日计划 15 分钟，先前的报告和课程进度会保留。"}),hmLink("自由选课","#classes")]})]});
 const plan=hmPlan(s,Sc.bundle.nodes,items),today=hmDate(),used=hmUsed(s,today),remaining=Math.max(0,3-used),next=hmNext(s,plan,today),weak=items.filter(q=>s.screen.answers[q.id]?.status!=="right"),right=items.length-weak.length,finished=plan.filter(t=>["pass","ai"].includes(s.records[t.id]?.status)).length,queue=hmQueue(s,plan,today).flatMap(t=>chId(t.id)>=0&&!s.chapters?.[t.id]?.first?[{...t,name:t.name+" · 第一段"},{...t,id:t.id+"-part2",name:t.name+" · 第二段"}]:[t]).slice(0,remaining),stage=next?.stage||"已完成路线";
@@ -2197,7 +2203,7 @@ function HMQuiz({questions,onPass,id,topic,round,supplement=false}){
   if(ok)ok=aqWrite(dayKey,(Number.isSafeInteger(prior)?prior:0)+questions.length);questions.forEach((q,n)=>{if(!aqGrade(q,answers[n])&&!aqRecordWrong({id:"hm:"+id,topic,node:id,source:"hm"},q,n,answers[n]))ok=false});
   W(ok?"":"部分成绩或错题未保存，请检查浏览器存储。");G(true)
  }
- const done=questions.every((q,n)=>answers[n]?.trim()&&(q.kind==="choice"||aqNum(answers[n])!==null)),count=questions.filter((q,n)=>aqGrade(q,answers[n]||"")).length;return hmJ("section",{className:"card article hm-panel",children:[hmH("h2",{children:"独立小测 · "+questions.length+" 题"}),hmH("p",{children:"全部独立答题后统一批改。仅在全对时通过本节点小测。"}),...questions.map((q,n)=>hmJ("div",{className:"hm-quiz",children:[hmH("h3",{children:(n+1)+". "+q.prompt}),hmH(AQInput,{q,value:answers[n]||"",onChange:v=>A({...answers,[n]:v}),locked:graded}),graded&&hmH("p",{className:"hm-feedback "+(aqGrade(q,answers[n])?"good":"bad"),children:(aqGrade(q,answers[n])?"正确。":"需订正。")+" 答案："+aqAnswer(q)+"；"+q.explanation}),graded&&mlExplain(q)]},n)),warn&&hmH("p",{role:"alert",children:warn}),graded?hmJ("div",{className:"hm-actions",children:[hmH("strong",{role:"status",children:count+" / "+questions.length+" 正确"}),count===questions.length?hmBtn(supplement?"补充练习完成 · 返回目录":"通过小测 · 进入下一项",onPass,false,true):hmBtn("复习讲解后重新练习",()=>{if(!aqWrite(key,null))W("无法保存重测状态。");A({});G(false)})]}):hmBtn("提交并批改",grade,!done,true)]})}
+ const done=questions.every((q,n)=>answers[n]?.trim()&&(q.kind==="choice"||aqNum(answers[n])!==null)),count=questions.filter((q,n)=>aqGrade(q,answers[n]||"")).length;return hmJ("section",{className:"card article hm-panel",children:[hmH("h2",{children:"独立小测 · "+questions.length+" 题"}),hmH("p",{children:"全部独立答题后统一批改。仅在全对时通过本节点小测。"}),...questions.map((q,n)=>hmJ("div",{className:"hm-quiz",children:[hmH("h3",{children:(n+1)+". "+mlQuizText(q)}),hmH(AQInput,{q,value:answers[n]||"",onChange:v=>A({...answers,[n]:v}),locked:graded}),graded&&hmH("p",{className:"hm-feedback "+(aqGrade(q,answers[n])?"good":"bad"),children:(aqGrade(q,answers[n])?"正确。":"需订正。")+" 答案："+aqAnswer(q)+"；"+q.explanation}),graded&&mlExplain(q)]},n)),warn&&hmH("p",{role:"alert",children:warn}),graded?hmJ("div",{className:"hm-actions",children:[hmH("strong",{role:"status",children:count+" / "+questions.length+" 正确"}),count===questions.length?hmBtn(supplement?"补充练习完成 · 返回目录":"通过小测 · 进入下一项",onPass,false,true):hmBtn("复习讲解后重新练习",()=>{if(!aqWrite(key,null))W("无法保存重测状态。");A({});G(false)})]}):hmBtn("提交并批改",grade,!done,true)]})}
 function HMLesson({slug}){let id="";try{id=decodeURIComponent(slug||"")}catch{}const n=Go.get(id),[s,S]=$.useState(hmLoad),[note,N]=$.useState(""),[ask,T]=$.useState(false);const plan=s.screen.done?hmPlan(s,Sc.bundle.nodes,hmItems()):[],current=hmNext(s,plan),rec=s.records[id],allowed=current?.id===id,limit=hmUsed(s)>=3;
 $.useEffect(()=>{if(n&&allowed&&!limit&&!rec){const next={...s,records:{...s.records,[id]:{status:"learning"}},active:id};S(next);if(!hmSave(next))N("浏览器存储不可用。")}},[id]);
 const finish=status=>{const now=hmLoad(),next=hmRecord(now,id,status);if(next===now){N("今天已达到45分钟建议上限，明天再继续。");return}if(!hmSave(next)){N("无法保存进度，请检查浏览器存储。");return}S(next);location.hash="#high"};
@@ -2229,7 +2235,7 @@ function MLPre({id,pre,s}){
  const exit=()=>save({open:"",read:false});
  return hmJ("div",{className:"hm-feedback",children:[hmH("h3",{children:p.name+" · "+status(p)}),
  cache.read&&l&&hmJ("div",{children:[hmH("p",{children:l.idea}),l.example&&hmH("p",{children:l.example}),l.pit&&hmH("p",{children:"易错点："+l.pit})]}),
- !q?hmH("p",{children:"暂无检查题，可暂缓。"}):cache[k]==="ok"?hmJ(i.Fragment,{children:[hmH("p",{children:"答对了！单题通过仅作参考。"}),mlExplain(q)]}):hmJ("div",{children:[hmH("p",{children:q.prompt}),hmH(AQInput,{q,value:input,onChange:I}),hmBtn("检查答案",()=>save({[k]:aqGrade(q,input)?"ok":"miss"}),!input.trim()||(q.kind==="number"&&aqNum(input)===null),true),miss&&hmH("p",{role:"status",children:"建议先补学，再重试。"+q.explanation}),miss&&mlExplain(q)]}),
+ !q?hmH("p",{children:"暂无检查题，可暂缓。"}):cache[k]==="ok"?hmJ(i.Fragment,{children:[hmH("p",{children:"答对了！单题通过仅作参考。"}),mlExplain(q)]}):hmJ("div",{children:[hmH("p",{children:mlQuizText(q)}),hmH(AQInput,{q,value:input,onChange:I}),hmBtn("检查答案",()=>save({[k]:aqGrade(q,input)?"ok":"miss"}),!input.trim()||(q.kind==="number"&&aqNum(input)===null),true),miss&&hmH("p",{role:"status",children:"建议先补学，再重试。"+q.explanation}),miss&&mlExplain(q)]}),
  hmH("div",{className:"hm-actions",children:[miss&&l?.questions.length>1&&hmBtn("换一道先修题",()=>save({alt:cache.alt===k?"":k,[k]:"read",read:false})),chId(k)>=0&&hmLink('去互动课补学',v2BackURL(chId(k))),l&&!cache.read&&hmBtn("免费补学",()=>save({read:true,[k]:cache[k]||"read"})),hmBtn("返回当前课",exit),hmBtn("暂缓检查",()=>save({open:"",read:false,[k]:cache[k]||"later"}))]})]},k)
  }
  const gap=mlTrace(id,s);
@@ -2842,7 +2848,10 @@ function V2Sheet({id,prompt,allowAI,mode,workKey}){
  const [d,change,error,sync]=v2Memo(workKey,{}),[res,R]=$.useState(null),[hint,H]=$.useState("");
  const [pen,P]=$.useState(false),receive=value=>{if(error)return error;const msg=mlInkAppend(workKey,prompt,value,d.steps||"");if(!msg){sync(aqRead(workKey,d));P(false);R(null)}return msg};
  const input=(name,title,example,long=false)=>hmJ("label",{children:[title,hmH(long?"textarea":"input",{"aria-label":title,value:d[name]||"",placeholder:example,maxLength:long?3500:250,onChange:e=>{if(name==="steps")R(null);change({prompt,[name]:e.target.value,...name==="steps"&&{reason:""}})}})]});
- const mark=d.mark?.trim(),parts=mark?prompt.split(mark):[prompt],j=chId(res?.node);
+ // Legacy highlights may still refer to the short wording. Keep that text visible when needed.
+ const mark=d.mark?.trim(),label=mlQuizLabels.get(prompt)||prompt;
+ const shown=mark&&prompt.includes(mark)&&!label.includes(mark)?prompt:label;
+ const parts=mark?shown.split(mark):[shown],j=chId(res?.node);
  return hmJ("div",{children:[
  hmH("p",{className:"hm-feedback",children:parts.flatMap((p,i)=>i?[hmH("mark",{children:mark},i),p]:[p])}),
  mode==="read"?hmJ(i.Fragment,{children:[
@@ -3390,7 +3399,7 @@ function CHRoom({index}){
  if(step===3)next="开始动手实验"
  }else if(step===4){body=c.lab?MLLive(c,d,save):chLab(index,d,save);can=body.pop();next="进入独立检测"}
  else{
- body=[head("先独立作答，再统一批改"),p("前两题打基础，后两题换情境。四题全对才通过本次检测。"),...qs.map((q,j)=>hmJ("div",{className:"hm-quiz",children:[head((j<2?"基础":"进阶")+" "+(j+1)+" · "+q.prompt),hmH(AQInput,{q,locked:!!graded,value:answers[j]||"",onChange:x=>save({answers:{...answers,[j]:x}})}),hmH(MLCheckTools,{node:n,c,j,graded,round:d.draftRound},j+":"+(d.draftRound||0)),graded&&hmH("p",{className:aqGrade(q,answers[j])?"ui-right":"ui-error",children:(aqGrade(q,answers[j])?"答对了。":"需要订正。")+"答案 "+aqAnswer(q)+"。"+q.explanation}),graded&&mlExplain(q)]},j))];
+ body=[head("先独立作答，再统一批改"),p("前两题打基础，后两题换情境。四题全对才通过本次检测。"),...qs.map((q,j)=>hmJ("div",{className:"hm-quiz",children:[head((j<2?"基础":"进阶")+" "+(j+1)+" · "+mlQuizText(q)),hmH(AQInput,{q,locked:!!graded,value:answers[j]||"",onChange:x=>save({answers:{...answers,[j]:x}})}),hmH(MLCheckTools,{node:n,c,j,graded,round:d.draftRound},j+":"+(d.draftRound||0)),graded&&hmH("p",{className:aqGrade(q,answers[j])?"ui-right":"ui-error",children:(aqGrade(q,answers[j])?"答对了。":"需要订正。")+"答案 "+aqAnswer(q)+"。"+q.explanation}),graded&&mlExplain(q)]},j))];
  if(!graded)body.push(hmBtn("提交独立检测",grade,blocked||!qs.every((q,j)=>answers[j]?.trim()&&(q.kind==="choice"||aqNum(answers[j])!==null)),true));
  else{
  body.push(head(correct+" / 4 正确"),p(d.passed?(d.routeDate?"本课已完成，已记入路线。小测通过后仍需复习。":"本课已完成，原路线记录保持不变。"):"请对照解析找出原因。错题可在错题本复练。"));
